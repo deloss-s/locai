@@ -8,3 +8,4 @@ __pycache__/
 src-tauri/gen/
 server/vendor/
 server/bundle/
+/installers/

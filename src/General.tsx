@@ -1,3 +1,4 @@
+import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useState, type FormEvent } from "react";
 import { api, messageOf } from "./api";
@@ -7,6 +8,7 @@ import { ErrorBox, Page, useLoad } from "./ui";
 export function GeneralPage() {
   const { value: token, setValue, error, setError } = useLoad(api.token);
   const { value: engines } = useLoad(api.engines);
+  const { value: version } = useLoad(getVersion);
   const { value: preferences, setValue: setPreferences } = useLoad(api.preferences);
   const [theme, setTheme] = useState(savedTheme);
   const [text, setText] = useState("");
@@ -79,8 +81,12 @@ export function GeneralPage() {
         )}
       </section>
       <section className="group">
-        <h2>Engine versions</h2>
+        <h2>Versions</h2>
         <dl>
+          <div className="row">
+            <dt>locai</dt>
+            <dd>{version}</dd>
+          </div>
           {Object.entries(engines ?? {}).map(([name, version]) => (
             <div className="row" key={name}>
               <dt>{name}</dt>

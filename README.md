@@ -1,98 +1,108 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Иконка locai"></p>
+<p align="center"><img src="docs/icon.png" width="128" alt="The locai icon"></p>
 <h1 align="center">locai</h1>
-<p align="center">Чат и генерация картинок на локальных моделях для Mac на Apple Silicon. Без облака.</p>
+<p align="center">Chat and image generation with local models, for Macs with Apple silicon. No cloud.</p>
 <p align="center">
-  <img src="docs/chat.webp" width="49%" alt="Chat: ответ модели с кодом и настройки справа">
-  <img src="docs/images.webp" width="49%" alt="Images: горное озеро, нарисованное MOSS-Image, и форма с настройками">
+  <img src="docs/chat.webp" width="49%" alt="Chat: an answer with code, and the settings on the right">
+  <img src="docs/images.webp" width="49%" alt="Images: a mountain lake drawn by MOSS-Image, and the form with its settings">
 </p>
 
-ТЗ: [SPEC.md](SPEC.md).
+The first version is complete: a model catalog with labels for your hardware, downloads, Chat, Images with LoRA, and an installer. The specification is in [SPEC.md](SPEC.md) (in Russian).
 
-Готовы все 5 этапов первой версии: окно, локальный сервер, модели (каталог, загрузки, хранение), Chat, Images и установщик `.dmg`.
+## Install
 
-## Запуск
+Download the `.dmg` from [Releases](https://github.com/deloss-s/locai/releases/latest) and drag locai to Applications. It needs macOS 26.2 or newer and takes about 700 MB. Python and the engines are inside, nothing else has to be installed. Models are downloaded in the app.
 
-Нужны `brew install rustup uv node` и Command Line Tools, Xcode не нужен.
+The app is not signed with an Apple certificate, so macOS stops a downloaded copy the first time. Try to open it once, then choose **System Settings → Privacy & Security → Open Anyway**.
+
+## Development
+
+You need `brew install rustup uv node` and the Command Line Tools. Xcode is not needed.
 
 ```sh
-npm run setup      # один раз и после смены версий: пакеты окна, Python, llama.cpp
-npm run app        # запуск для разработки
-npm run app:build  # locai.app и .dmg → src-tauri/target/release/bundle, около минуты
-npm test           # тесты сервера
+npm run setup      # once, and after engine versions change: window packages, Python, llama.cpp
+npm run app        # run for development
+npm test           # server tests
+npm run app:build  # build the installer into installers/, about a minute
+npm run release    # build it and publish it as the only release
 ```
 
-## Установщик
+### Installer
 
-`src-tauri/target/release/bundle/dmg/locai_<версия>_aarch64.dmg`: 229 МБ, после установки около 700 МБ. Python и движки внутри, рядом ничего ставить не нужно. Нужна macOS 26.2 или новее.
+- `scripts/installer.sh` puts `locai_<version>_aarch64.dmg` (about 230 MB) into `installers/` and removes the older one. The folder is not in git.
+- `server/tools/pack.py` makes `server/bundle`: Python, the packages from `uv.lock`, `llama-server` with its libraries, and the server. Tauri puts that folder into the app (`src-tauri/tauri.app.conf.json`).
+- **torch is left out**: mflux needs it only for original weights, and the app takes ready mflux copies.
+- `npm run app` uses `server/.venv` from the repository. Both versions share their data, and only one server at a time can use it (the `lock` file).
 
-- `server/tools/pack.py` собирает `server/bundle`: Python, пакеты из `uv.lock`, `llama-server` с его библиотеками и сервер. Tauri кладёт папку в приложение (`src-tauri/tauri.app.conf.json`).
-- **torch внутрь не входит**: mflux он нужен только для оригинальных весов, а приложение берёт готовые копии mflux.
-- Приложение подписано без сертификата Apple. На этом Mac оно открывается сразу. Если передать `.dmg` на другой Mac, macOS попросит разрешить запуск в System Settings → Privacy & Security.
-- `npm run app` работает с `server/.venv` из репозитория, данные у обеих версий общие. Одновременно с одной папкой данных работает только один сервер (файл `lock`).
-- Журнал сервера и движков: `server.log` в папке данных, прошлый запуск — `server.old.log`.
+### Release
 
-## Устройство
+1. Raise `version` in `src-tauri/tauri.conf.json` and commit. The message of that commit becomes the release notes, unless you give others: `npm run release -- "Notes"`.
+2. `git push origin main`
+3. `npm run release` needs `jq` and a signed-in `gh`.
 
-- `src/`: окно (React). Адрес и ключ сервера получает от Tauri командой `connect`.
-- `src-tauri/`: запускает сервер, поднимает его после сбоя, останавливает при выходе.
-- `server/`: FastAPI на `127.0.0.1` со случайным портом. Без ключа отвечает 401. Ключ новый при каждом запуске сервера.
-- Если окно упало, сервер замечает закрытый stdin и завершается сам.
-- Иконка рисуется в `src-tauri/icons/icon.svg`. После правки: отрисовать её в PNG 1024×1024, выполнить `npx tauri icon <файл> -o <папка>`, взять оттуда четыре файла из `src-tauri/icons` и уменьшенную копию для `docs/icon.png`.
-- Название задано в `productName` файла `src-tauri/tauri.conf.json`. `identifier` там же менять нельзя: по нему названа папка данных.
-- Данные и модели: `~/Library/Application Support/app.locai.desktop`.
-- Промежуточные файлы Rust лежат в `~/.cargo/build` (`.cargo/config.toml`).
+The release goes to the git server (`origin`) and to GitHub (`origin-gh`). Older releases and their files are deleted there once the new one is complete. Their tags stay.
 
-## Модели
+## How it is built
 
-- **Метки** (`server/locai_server/budget.py`): текст = веса + кэш контекста на 8192 токена; картинки = большее из текстового энкодера и остальных весов плюс 5 ГБ на генерацию. Измеренный пик важнее расчёта.
-- **Каталог** `server/locai_server/data/catalog.json` собирает `tools/update_catalog.py` (список моделей и измеренные пики внутри).
-- **Поддержка архитектур** `data/engine_support.json`: после смены версий движков запустить `uv run --extra engines python tools/update_engine_support.py` из папки `server`. Тест напомнит, если забыть.
-- **Картиночные модели** берутся только в виде готовых копий mflux (`mflux-community/*-mflux-qN`). Оригинальные веса помечаются Unsupported.
-- **Загрузки** (`downloads.py`): недокачанное лежит в `models/.downloads`, каждый файл сверяется с SHA-256 (мелкие с git-хешем) и только потом переносится в `models/<автор>/<модель>`.
-- Скачиваются веса `.safetensors` и `.gguf` и их описания (`.json`, `.jinja`, `.txt`, `.model`). Модели, которым нужен свой код, не поддерживаются.
-- Папку LM Studio сервер только читает: удаление принимает лишь модели из своей папки и не ходит по ссылкам.
-- Настройки и очередь: `locai.db` (SQLite). Токен Hugging Face: Keychain, запись `app.locai.desktop`.
+- `src/`: the window (React). It gets the address and the key of the server from Tauri with the `connect` command.
+- `src-tauri/`: starts the server, brings it back after a crash, stops it on quit.
+- `server/`: FastAPI on `127.0.0.1` with a random port. Without the key it answers 401. The key is new each time the server starts.
+- If the window crashes, the server notices the closed stdin and ends by itself.
+- The icon is `src-tauri/icons/icon.svg`. After changing it, render it to a 1024×1024 PNG, run `npx tauri icon <file> -o <folder>`, and take the four files that are in `src-tauri/icons`, plus a smaller copy for `docs/icon.png`.
+- The name is `productName` in `src-tauri/tauri.conf.json`. Do not change `identifier` there: the data folder is named after it.
+- Data and models: `~/Library/Application Support/app.locai.desktop`. The log of the server and the engines is `server.log` there, and the one of the previous run is `server.old.log`.
+- Intermediate Rust files are in `~/.cargo/build` (`.cargo/config.toml`).
+
+## Models
+
+- **Labels** (`server/locai_server/budget.py`): text = weights + the cache of an 8192-token context; images = the larger of the text encoder and the other weights, plus 5 GB for generation. A measured peak wins over the estimate.
+- **The catalog**, `server/locai_server/data/catalog.json`, is made by `tools/update_catalog.py` (the list of models and the measured peaks are inside).
+- **Supported architectures** are in `data/engine_support.json`. After changing engine versions run `uv run --extra engines python tools/update_engine_support.py` in `server`. A test reminds you if you forget.
+- **Image models** are taken only as ready mflux copies (`mflux-community/*-mflux-qN`). Original weights are marked Unsupported.
+- **Downloads** (`downloads.py`): unfinished files are in `models/.downloads`. Each file is checked against its SHA-256 (small ones against the git hash) and only then moved to `models/<author>/<model>`.
+- Only `.safetensors` and `.gguf` weights and their descriptions (`.json`, `.jinja`, `.txt`, `.model`) are downloaded. Models that need their own code are not supported.
+- The LM Studio folder is only read: deleting accepts only models from the app's own folder and does not follow links.
+- Settings and the queue are in `locai.db` (SQLite). The Hugging Face token is in the Keychain, item `app.locai.desktop`.
 
 ## Chat
 
-- **Движки** (`server/locai_server/engines`): у всех одни команды `check`, `load`, `run`, `unload`, остановка — закрыть `run`. Новый движок добавляется в `ENGINES`, окно менять не нужно.
-- **GGUF**: `llama-server` из `server/vendor/llama.cpp`, общение через сокет-файл в закрытой папке, сетевого порта нет. `guard.py` завершает его, если сервер упал.
-- **MLX**: свой процесс `mlx_worker.py` вокруг mlx-lm, JSON-строки через stdin и stdout. Прочитанная часть чата используется повторно.
-- **Память** (`runner.py`): одна модель за раз, остальные ответы ждут в очереди. Простой 15 минут (меняется в General) — выгрузка. Модель больше бюджета загружается только после подтверждения.
-- **Сбои**: обычный сбой — движок поднимается сам, текст сохраняется. Процесс убит сигналом 9 или в логе нехватка памяти — модель выгружается, предлагается вариант поменьше.
-- **Ответ** (`chats.py`) создаётся на сервере и не прерывается при смене экрана. Окно читает его из `/api/chats/{id}/live`. История лежит в `locai.db`.
-- Размышления модели сохраняются в чате, но обратно ей не отправляются.
-- HTML из ответов показывается текстом, картинки по ссылкам не загружаются.
+- **Engines** (`server/locai_server/engines`) share the same commands: `check`, `load`, `run`, `unload`. To stop, close `run`. A new engine is added to `ENGINES`, the window does not change.
+- **GGUF**: `llama-server` from `server/vendor/llama.cpp`, over a socket file in a private folder, so there is no network port. `guard.py` ends it if the server crashes.
+- **MLX**: its own process, `mlx_worker.py`, around mlx-lm, with JSON lines over stdin and stdout. The part of the chat that was already read is reused.
+- **Memory** (`runner.py`): one model at a time, other answers wait in line. After 15 idle minutes (see General) the model is unloaded. A model over the budget loads only after a confirmation.
+- **Failures**: after an ordinary crash the engine starts again by itself and the text is kept. If the process was killed with signal 9, or its log says it ran out of memory, the model is unloaded and a smaller one is offered.
+- **An answer** (`chats.py`) is made on the server and goes on when you open another screen. The window reads it from `/api/chats/{id}/live`. The history is in `locai.db`.
+- The model's reasoning is kept in the chat but not sent back to it.
+- HTML in answers is shown as text, and images from links are not loaded.
 
 ## Images
 
-- **mflux** (`engines/mflux.py`, `mflux_worker.py`): на каждую картинку свой процесс в режиме `--low-ram`. После неё память свободна, Cancel просто завершает процесс. Поэтому кнопки Load у картиночных моделей нет.
-- **Настройки моделей** (шаги, Guidance, Negative prompt, LoRA) `tools/update_engine_support.py` читает из команд самого mflux. Чего у модели нет, того нет в окне.
-- **Очередь** общая с Chat. История лежит в `locai.db`, файлы в `~/Pictures/locai`. Промпт и настройки записаны и в сам PNG (поле `parameters`).
-- **Память**: размер больше 1024×1024 добавляет к оценке 5 ГБ на каждый мегапиксель, LoRA добавляет размер файла.
-- **LoRA** лежат среди моделей (`models/<автор>/<модель>`, добавленные из файла в `models/my-loras`). Тип файла определяется по именам весов в заголовке. LoRA с известной моделью видна только у моделей того же семейства.
-- LoRA не вплавляется в сжатую модель (`--no-bake-lora`): иначе часть её теряется.
+- **mflux** (`engines/mflux.py`, `mflux_worker.py`): one process per picture, in `--low-ram` mode. The memory is free afterwards, and Cancel simply ends the process. That is why image models have no Load button.
+- **Model settings** (steps, guidance, negative prompt, LoRA) are read by `tools/update_engine_support.py` from the commands of mflux itself. What a model does not have is not in the window.
+- **The queue** is shared with Chat. The history is in `locai.db`, the files are in `~/Pictures/locai`. The prompt and the settings are also written into the PNG (the `parameters` field).
+- **Memory**: a size over 1024×1024 adds 5 GB per megapixel to the estimate, and a LoRA adds the size of its file.
+- **LoRAs** are kept with the models (`models/<author>/<model>`, those added from a file in `models/my-loras`). The kind of a file is recognized by the names of the weights in its header. A LoRA whose model is known is offered only for models of the same family.
+- A LoRA is not baked into a compressed model (`--no-bake-lora`), because part of it would be lost.
 
-## Движки
+## Engines
 
-Проверено 28.12.2026 по документации.
+Checked against the documentation on 28 December 2026.
 
-| Движок | Версия | Заметка |
+| Engine | Version | Note |
 | --- | --- | --- |
-| llama.cpp | b13368 (v1.2.0) | сборки `macos-arm64` есть только у тегов `b…`; ставит `server/tools/fetch_llama.py`, там же SHA-256 архива |
+| llama.cpp | b13368 (v1.2.0) | only `b…` tags have `macos-arm64` builds; installed by `server/tools/fetch_llama.py`, which also has the SHA-256 of the archive |
 | mlx-lm | 0.32.2 | |
-| mflux | 0.25.0 | требует mlx < 0.33 |
+| mflux | 0.25.0 | needs mlx < 0.33 |
 | mlx | 0.32.2 | |
 
-### MOSS-Image SFT, 4 бита, 1024×1024
+### MOSS-Image SFT, 4-bit, 1024×1024
 
-Замеры на M5 Pro, 24 ГБ, 28.12.2026. Пик процесса взят из `peak memory footprint` команды `/usr/bin/time -l`.
+Measured on an M5 Pro with 24 GB on 28 December 2026. The process peak is `peak memory footprint` from `/usr/bin/time -l`.
 
-| Режим | Шаги | Пик процесса | Пик MLX | Время |
+| Mode | Steps | Process peak | MLX peak | Time |
 | --- | --- | --- | --- | --- |
-| обычный (Python API) | 4 | 18,6 ГБ, своп вырос на 6,9 ГБ | 13,1 ГБ | 22 с |
-| `--low-ram` | 50 | 6,5 ГБ | 7,6 ГБ | 3 мин 30 с |
+| normal (Python API) | 4 | 18.6 GB, swap grew by 6.9 GB | 13.1 GB | 22 s |
+| `--low-ram` | 50 | 6.5 GB | 7.6 GB | 3 min 30 s |
 
-Приложение всегда использует `--low-ram`: он ограничивает кэш MLX и выгружает текстовый энкодер после разбора промпта.
+The app always uses `--low-ram`: it limits the MLX cache and unloads the text encoder once the prompt is read.
 
-Через приложение, 29.12.2026: 50 шагов — 3 мин 59 с, 8 шагов с LoRA `lodestones/MOSS-Image-SFT-8-steps-dmd` — 28 с. С этой LoRA пик 5,3 ГБ на 512×512, 7,4 ГБ на 1536×1024 и 10 ГБ на 1536×1536.
+Through the app, on 29 December 2026: 50 steps took 3 min 59 s, and 8 steps with the LoRA `lodestones/MOSS-Image-SFT-8-steps-dmd` took 28 s. With this LoRA the peak was 5.3 GB at 512×512, 7.4 GB at 1536×1024 and 10 GB at 1536×1536.
