@@ -4,6 +4,7 @@ import { memo, useRef, useState, type ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
+import { blocks } from "./blocks";
 
 export function CopyButton({ text, label = "Copy" }: { text: () => string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -47,12 +48,15 @@ function Link({ href, children }: ComponentProps<"a">) {
 // HTML inside answers is shown as text, and pictures are not loaded: an answer must not reach the network.
 const Picture = ({ alt }: ComponentProps<"img">) => <em>{alt || "picture"}</em>;
 
+const COMPONENTS = { pre: Code, a: Link, img: Picture };
 const PLUGINS = { remark: [remarkGfm], rehype: [[rehypeHighlight, { detect: false }] as [typeof rehypeHighlight, object]] };
 
+const Piece = memo(({ text }: { text: string }) => (
+  <ReactMarkdown remarkPlugins={PLUGINS.remark} rehypePlugins={PLUGINS.rehype} components={COMPONENTS}>
+    {text}
+  </ReactMarkdown>
+));
+
 export const Markdown = memo(({ text }: { text: string }) => (
-  <div className="markdown">
-    <ReactMarkdown remarkPlugins={PLUGINS.remark} rehypePlugins={PLUGINS.rehype} components={{ pre: Code, a: Link, img: Picture }}>
-      {text}
-    </ReactMarkdown>
-  </div>
+  <div className="markdown">{blocks(text).map((piece, i) => <Piece key={i} text={piece} />)}</div>
 ));

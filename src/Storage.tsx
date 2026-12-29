@@ -20,7 +20,7 @@ export function StoragePage() {
     if (folder) await change(() => api.changeStorage({ [field]: folder }));
   };
   return (
-    <Page title="Storage">
+    <Page>
       {error && <ErrorBox action="Try again" onAction={reload}>{error}</ErrorBox>}
       {s && (
         <>

@@ -12,14 +12,17 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Details({ hw }: { hw: Hardware }) {
+function Details({ hw, refresh }: { hw: Hardware; refresh: ReactNode }) {
   const free = hw.memory_bytes - hw.system_reserve_bytes;
   const gpuIsLower = hw.gpu_limit_bytes !== null && hw.gpu_limit_bytes < free;
   const clusters = hw.cpu_clusters.map((c) => `${c.cores} ${c.name}`).join(", ");
   return (
     <>
       <section className="budget">
-        <h2>Memory for models</h2>
+        <div className="line">
+          <h2>Memory for models</h2>
+          {refresh}
+        </div>
         <p className="figure">
           {memory(hw.budget_bytes)} <span>of {memory(hw.memory_bytes)}</span>
         </p>
@@ -58,9 +61,9 @@ export function HardwarePage() {
     </button>
   );
   return (
-    <Page title="Hardware" action={refresh}>
+    <Page>
       {error && <ErrorBox action="Try again" onAction={reload}>Could not read the hardware. {error}</ErrorBox>}
-      {hw ? <Details hw={hw} /> : !error && <p className="note">Reading hardware…</p>}
+      {hw ? <Details hw={hw} refresh={refresh} /> : !error && <p className="note">Reading hardware…</p>}
     </Page>
   );
 }

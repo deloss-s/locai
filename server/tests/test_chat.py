@@ -274,3 +274,36 @@ def test_guard_kills_the_program_when_the_server_is_gone():
     with pytest.raises(ProcessLookupError):
         os.kill(pid, 0)
     guard.stdout.close()
+
+
+def test_pinned_chats_come_first(chat):
+    http = chat.http
+    first = http.post("/api/chats", json={}).json()["id"]
+    http.put(f"/api/chats/{first}", json={"title": "First"})
+    http.put(f"/api/chats/{first}", json={"pinned": True})
+    http.put(f"/api/chats/{chat.id}", json={"title": "Later"})
+    assert [(c["title"], c["pinned"]) for c in http.get("/api/chats").json()] == [("First", True), ("Later", False)]
+    http.put(f"/api/chats/{first}", json={"title": "Renamed"})
+    assert http.get("/api/chats").json()[0]["pinned"]
+    http.put(f"/api/chats/{first}", json={"pinned": False})
+    assert not any(c["pinned"] for c in http.get("/api/chats").json())
+
+
+def test_chats_of_the_first_version_can_be_pinned(tmp_path):
+    import sqlite3
+
+    from locai_server.store import Store
+
+    db = sqlite3.connect(tmp_path / "x.db")
+    db.execute(
+        "CREATE TABLE chats (id TEXT PRIMARY KEY, title TEXT NOT NULL, model_id TEXT, settings TEXT NOT NULL, "
+        "updated REAL NOT NULL)"
+    )
+    db.execute("INSERT INTO chats VALUES ('a', 'Old', NULL, '{}', 1), ('b', 'New', NULL, '{}', 2)")
+    db.commit()
+    db.close()
+    store = Store(tmp_path / "x.db")
+    store.pin_chat("a", True)
+    store.save_chat({"id": "c", "title": "Third", "model_id": None, "settings": {}})
+    store.close()
+    assert [c["title"] for c in Store(tmp_path / "x.db").chats("")] == ["Old", "Third", "New"]

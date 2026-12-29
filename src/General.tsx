@@ -26,7 +26,7 @@ export function GeneralPage() {
     void run(() => api.saveToken(text));
   };
   return (
-    <Page title="General">
+    <Page>
       {error && <ErrorBox action="Close" onAction={() => setError(null)}>{error}</ErrorBox>}
       <section className="group">
         <h2>Theme</h2>

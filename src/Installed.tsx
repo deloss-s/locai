@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Kind, type Model } from "./api";
 import { Confirm, disk, ErrorBox, memory, Page, Tag, useLoad } from "./ui";
@@ -51,7 +51,7 @@ function Group({ title, models, control, onLoad, onDelete }: GroupProps) {
   return (
     <section className="group">
       <h2>{title}</h2>
-      {models.length === 0 && <p className="note">No {title === "LoRA" ? title : `${title.toLowerCase()} models`} yet. Find one in Discover.</p>}
+      {models.length === 0 && <p className="note">No {title === "LoRA" ? title : `${title.toLowerCase()} models`} yet. Find one in Search.</p>}
       {models.map((model) => (
         <div className={`item ${stateOf(model) === "ready" ? "loaded" : ""}`} key={model.id}>
           <div className="grow">
@@ -82,22 +82,32 @@ function Group({ title, models, control, onLoad, onDelete }: GroupProps) {
 }
 
 /** `version` changes when a download finishes, so the list is read again. */
-export function ModelsPage({ version, control, onLoad }: { version: number; control: EngineControl; onLoad: (id: string) => void }) {
+export function InstalledPage({ version, control, onLoad }: { version: number; control: EngineControl; onLoad: (id: string) => void }) {
   const { value: models, error, reload } = useLoad(api.models);
   const [deleting, setDeleting] = useState<Model | null>(null);
   useEffect(() => {
     if (version) void reload();
   }, [version, reload]);
-  const of = (kind: Kind) => (models ?? []).filter((m) => m.kind === kind);
+  const [text, setText] = useState("");
+  const wanted = text.trim().toLowerCase();
+  const found = (models ?? []).filter((m) => `${m.repo} ${m.format} ${m.quant}`.toLowerCase().includes(wanted));
+  const groups = ([["Text", "text"], ["Image", "image"], ["LoRA", "lora"]] as [string, Kind][])
+    .map(([title, kind]) => ({ title, list: found.filter((m) => m.kind === kind) }))
+    .filter((g) => !wanted || g.list.length > 0);
   return (
-    <Page title="Models">
+    <Page>
       {control.problem && <ErrorBox>{control.problem}</ErrorBox>}
       {error && <ErrorBox action="Try again" onAction={reload}>{error}</ErrorBox>}
       {models && (
         <>
-          <Group title="Text" models={of("text")} control={control} onLoad={onLoad} onDelete={setDeleting} />
-          <Group title="Image" models={of("image")} control={control} onLoad={onLoad} onDelete={setDeleting} />
-          <Group title="LoRA" models={of("lora")} control={control} onLoad={onLoad} onDelete={setDeleting} />
+          <div className="search filter">
+            <Search size={15} aria-hidden />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Filter installed models" aria-label="Filter installed models" spellCheck={false} />
+          </div>
+          {groups.map(({ title, list }) => (
+            <Group key={title} title={title} models={list} control={control} onLoad={onLoad} onDelete={setDeleting} />
+          ))}
+          {groups.length === 0 && <p className="note">Nothing found</p>}
         </>
       )}
       {deleting && <DeleteDialog model={deleting} onClose={() => setDeleting(null)} onDone={reload} />}

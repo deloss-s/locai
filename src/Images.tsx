@@ -2,7 +2,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { save } from "@tauri-apps/plugin-dialog";
 import { Check, Copy, Download, FolderOpen, RotateCcw, Trash2, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { api, messageOf, type ImageItem, type ImageSettings, type Model } from "./api";
+import { api, messageOf, type ImageItem, type ImageSettings, type Kind, type Model } from "./api";
 import { ImageForm, useForm } from "./ImageForm";
 import { Confirm, ErrorBox } from "./ui";
 import { useMemoryCheck } from "./useEngine";
@@ -93,10 +93,10 @@ interface Props {
   control: ImagesControl;
   models: Model[] | null;
   reloadModels: () => Promise<void>;
-  onDiscover: () => void;
+  onSearch: (kind: Kind) => void;
 }
 
-export function ImagesPage({ control, models, reloadModels, onDiscover }: Props) {
+export function ImagesPage({ control, models, reloadModels, onSearch }: Props) {
   const { list, refresh } = control;
   const form = useForm(models);
   const [selected, setSelected] = useState<string | null>(null);
@@ -141,8 +141,8 @@ export function ImagesPage({ control, models, reloadModels, onDiscover }: Props)
   };
 
   return (
-    <div className="conversation">
-      <ImageForm control={form} reloadModels={reloadModels} onDiscover={onDiscover} onGenerate={generate} />
+    <>
+      <ImageForm control={form} reloadModels={reloadModels} onSearch={onSearch} onGenerate={generate} />
       <div className="middle studio">
         {problem && <div className="banner"><ErrorBox action="Close" onAction={() => setProblem(null)}>{problem}</ErrorBox></div>}
         {!item && (
@@ -180,7 +180,7 @@ export function ImagesPage({ control, models, reloadModels, onDiscover }: Props)
                         Try {smaller(item)!.width} × {smaller(item)!.height}
                       </button>
                     )}
-                    <button className="button" onClick={onDiscover}>Find a smaller model</button>
+                    <button className="button" onClick={() => onSearch("image")}>Find a smaller model</button>
                   </>
                 )}
                 {item.state === "failed" && <button className={`button ${item.error?.code === "out_of_memory" ? "" : "primary"}`} onClick={() => make(item, 1, item.id)}>Try again</button>}
@@ -222,6 +222,6 @@ export function ImagesPage({ control, models, reloadModels, onDiscover }: Props)
           <p>The file is removed from the Pictures folder and does not go to the Trash.</p>
         </Confirm>
       )}
-    </div>
+    </>
   );
 }

@@ -79,6 +79,9 @@ class Chats:
         self._store.save_chat(chat)
         return self.get(id)
 
+    def pin(self, id: str, pinned: bool) -> None:
+        self._store.pin_chat(id, pinned)
+
     async def delete(self, id: str) -> None:
         await self.stop(id)
         self._store.delete_chat(id)

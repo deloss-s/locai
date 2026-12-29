@@ -176,6 +176,7 @@ export interface ChatItem {
   title: string;
   updated: number;
   active: boolean;
+  pinned: boolean;
 }
 
 export type Warning =
@@ -261,7 +262,7 @@ export const api = {
   chat: (id: string) => call<Chat>("GET", `/api/chats/${id}`),
   createChat: (model_id: string | null, settings: ChatSettings) =>
     call<Chat>("POST", "/api/chats", { model_id, settings }),
-  changeChat: (id: string, change: { title?: string; model_id?: string; settings?: Partial<ChatSettings> }) =>
+  changeChat: (id: string, change: { title?: string; pinned?: boolean; model_id?: string; settings?: Partial<ChatSettings> }) =>
     call<Chat>("PUT", `/api/chats/${id}`, change),
   deleteChat: (id: string) => call("DELETE", `/api/chats/${id}`),
   answer: (id: string, ask: { text?: string; replace?: string; force?: boolean }) =>

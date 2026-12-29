@@ -2,11 +2,11 @@
 <h1 align="center">locai</h1>
 <p align="center">Chat and image generation with local models, for Macs with Apple silicon. No cloud.</p>
 <p align="center">
-  <img src="docs/chat.webp" width="49%" alt="Chat: an answer with code, and the settings on the right">
+  <img src="docs/chat.webp" width="49%" alt="Chat: the list of chats, an answer with code, and the settings on the right">
   <img src="docs/images.webp" width="49%" alt="Images: a mountain lake drawn by MOSS-Image, and the form with its settings">
 </p>
 
-The first version is complete: a model catalog with labels for your hardware, downloads, Chat, Images with LoRA, and an installer. The specification is in [SPEC.md](SPEC.md) (in Russian).
+What is inside: a model catalog with labels for your hardware, downloads, Chat with pinned chats, Images with LoRA, and an installer. The specification is in [SPEC.md](SPEC.md) (in Russian).
 
 ## Install
 
@@ -47,6 +47,7 @@ The release goes to the git server (`origin`) and to GitHub (`origin-gh`). Older
 - `src-tauri/`: starts the server, brings it back after a crash, stops it on quit.
 - `server/`: FastAPI on `127.0.0.1` with a random port. Without the key it answers 401. The key is new each time the server starts.
 - If the window crashes, the server notices the closed stdin and ends by itself.
+- The size and place of the window are kept in `.window-state.json` in the data folder when the app quits.
 - The icon is `src-tauri/icons/icon.svg`. After changing it, render it to a 1024×1024 PNG, run `npx tauri icon <file> -o <folder>`, and take the four files that are in `src-tauri/icons`, plus a smaller copy for `docs/icon.png`.
 - The name is `productName` in `src-tauri/tauri.conf.json`. Do not change `identifier` there: the data folder is named after it.
 - Data and models: `~/Library/Application Support/app.locai.desktop`. The log of the server and the engines is `server.log` there, and the one of the previous run is `server.old.log`.
@@ -68,9 +69,10 @@ The release goes to the git server (`origin`) and to GitHub (`origin-gh`). Older
 - **Engines** (`server/locai_server/engines`) share the same commands: `check`, `load`, `run`, `unload`. To stop, close `run`. A new engine is added to `ENGINES`, the window does not change.
 - **GGUF**: `llama-server` from `server/vendor/llama.cpp`, over a socket file in a private folder, so there is no network port. `guard.py` ends it if the server crashes.
 - **MLX**: its own process, `mlx_worker.py`, around mlx-lm, with JSON lines over stdin and stdout. The part of the chat that was already read is reused.
-- **Memory** (`runner.py`): one model at a time, other answers wait in line. After 15 idle minutes (see General) the model is unloaded. A model over the budget loads only after a confirmation.
+- **Memory** (`runner.py`): one model at a time, other answers wait in line. After 15 idle minutes (see Settings → General) the model is unloaded. A model over the budget loads only after a confirmation.
 - **Failures**: after an ordinary crash the engine starts again by itself and the text is kept. If the process was killed with signal 9, or its log says it ran out of memory, the model is unloaded and a smaller one is offered.
 - **An answer** (`chats.py`) is made on the server and goes on when you open another screen. The window reads it from `/api/chats/{id}/live`. The history is in `locai.db`.
+- **While an answer is being written**, only its last block is drawn again (`src/blocks.ts`), and any scroll up stops following the text (`src/useFollow.ts`).
 - The model's reasoning is kept in the chat but not sent back to it.
 - HTML in answers is shown as text, and images from links are not loaded.
 

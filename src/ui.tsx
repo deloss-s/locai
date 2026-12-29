@@ -35,17 +35,21 @@ export function useLoad<T>(load: () => Promise<T>) {
   return { value, setValue, error, setError, busy, reload };
 }
 
-export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="page">
-      <header>
-        <h1>{title}</h1>
-        {action}
-      </header>
-      {children}
-    </div>
-  );
+export const Page = ({ children }: { children: ReactNode }) => <div className="page">{children}</div>;
+
+interface TabsProps<T extends string> {
+  label: string;
+  names: readonly T[];
+  current: T;
+  onChange: (name: T) => void;
 }
+export const Tabs = <T extends string>({ label, names, current, onChange }: TabsProps<T>) => (
+  <div className="segments" role="group" aria-label={label}>
+    {names.map((name) => (
+      <button key={name} aria-pressed={current === name} onClick={() => onChange(name)}>{name}</button>
+    ))}
+  </div>
+);
 
 export function ErrorBox({ children, action, onAction }: { children: ReactNode; action?: string; onAction?: () => void }) {
   return (

@@ -10,12 +10,12 @@ interface Props {
   context: number;
   control: EngineControl;
   onSelect: (id: string) => void;
-  onDiscover: () => void;
+  onSearch: () => void;
 }
 
 const nameOf = (model: Model) => model.repo.split("/")[1];
 
-export function ModelPicker({ models, selected, context, control, onSelect, onDiscover }: Props) {
+export function ModelPicker({ models, selected, context, control, onSelect, onSearch }: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const model = models.find((m) => m.id === selected);
@@ -85,8 +85,8 @@ export function ModelPicker({ models, selected, context, control, onSelect, onDi
             </button>
           ))}
           {models.length === 0 && (
-            <button onClick={onDiscover}>
-              <span className="label">No text models yet. Open Discover</span>
+            <button onClick={onSearch}>
+              <span className="label">No text models yet. Find one</span>
             </button>
           )}
         </div>

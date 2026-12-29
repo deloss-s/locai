@@ -1,28 +1,26 @@
-import {
-  Boxes, Compass, Download, HardDrive, Image, MemoryStick, MessageSquare, PanelLeft, PanelRight, Settings, SlidersHorizontal,
-  type LucideIcon,
-} from "lucide-react";
+import { Boxes, Download, Image, MessageSquare, PanelLeft, PanelRight, Settings, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
+import { api, type Kind } from "./api";
 import { ChatPage, useChat } from "./Chat";
 import { ChatList } from "./ChatList";
-import { DiscoverPage } from "./Discover";
 import { DownloadsPage } from "./Downloads";
 import { GeneralPage } from "./General";
 import { HardwarePage } from "./Hardware";
 import { ImagesPage } from "./Images";
+import { InstalledPage } from "./Installed";
 import { ModelPicker } from "./ModelPicker";
-import { ModelsPage } from "./Models";
+import { SearchPage } from "./SearchModels";
 import { StoragePage } from "./Storage";
-import { ErrorBox, useLoad } from "./ui";
+import { ErrorBox, Tabs, useLoad } from "./ui";
 import { isRunning, useDownloads } from "./useDownloads";
 import { useEngine } from "./useEngine";
 import { useImages } from "./useImages";
 
-type Page = "Chat" | "Images" | "Models" | "Discover" | "Downloads" | "Hardware" | "Storage" | "General";
+type Page = "Chat" | "Images" | "Models" | "Downloads" | "Settings";
 
-const MAIN: [Page, LucideIcon][] = [["Chat", MessageSquare], ["Images", Image], ["Models", Boxes], ["Discover", Compass]];
-const SETTINGS: [Page, LucideIcon][] = [["Hardware", MemoryStick], ["Storage", HardDrive], ["General", SlidersHorizontal]];
+const MAIN: [Page, LucideIcon][] = [["Chat", MessageSquare], ["Images", Image], ["Models", Boxes]];
+const MODELS = ["Installed", "Search"] as const;
+const SETTINGS = ["General", "Hardware", "Storage"] as const;
 
 /** A setting of the window itself, kept between launches. */
 function useSaved(key: string, initial: string) {
@@ -35,7 +33,10 @@ export function App() {
   const [page, setPage] = useState<Page>("Chat");
   const [chatId, setChatId] = useState<string | null>(null);
   const [chatsVersion, setChatsVersion] = useState(0);
-  const [sidebar, setSidebar] = useSaved("sidebar", "open");
+  const [modelsTab, setModelsTab] = useState<(typeof MODELS)[number]>("Installed");
+  const [settingsTab, setSettingsTab] = useState<(typeof SETTINGS)[number]>("General");
+  const [kind, setKind] = useState<Kind>("text");
+  const [list, setList] = useSaved("sidebar", "open");
   const [panel, setPanel] = useSaved("panel", "open");
   const [lastModel, setLastModel] = useSaved("model", "");
   const downloads = useDownloads();
@@ -51,6 +52,12 @@ export function App() {
     setChatId(id);
     setPage("Chat");
   }, []);
+  const search = useCallback((what: Kind) => {
+    setKind(what);
+    setModelsTab("Search");
+    setPage("Models");
+  }, []);
+  const searchText = useCallback(() => search("text"), [search]);
 
   const text = (models ?? []).filter((m) => m.kind === "text");
   const usable = text.filter((m) => m.label !== "Unsupported");
@@ -62,7 +69,7 @@ export function App() {
     const press = (e: KeyboardEvent) => {
       if (!e.metaKey || e.shiftKey || e.altKey || e.ctrlKey) return;
       if (e.key === "n") openChat(null);
-      else if (e.key === ",") setPage("General");
+      else if (e.key === ",") setPage("Settings");
       else return;
       e.preventDefault();
     };
@@ -71,98 +78,109 @@ export function App() {
   }, [openChat]);
 
   const waiting = downloads.list.filter(isRunning).length;
-  const inSettings = SETTINGS.some(([name]) => name === page);
-  const item = ([name, Icon]: [Page, LucideIcon]) => (
-    <button key={name} aria-current={page === name ? "page" : undefined} onClick={() => setPage(name)}>
-      <Icon size={15} strokeWidth={1.8} aria-hidden />
+  const item = (name: Page, Icon: LucideIcon, title: string = name) => (
+    <button key={name} title={title} aria-current={page === name ? "page" : undefined} onClick={() => setPage(name)}>
+      <span className="mark">
+        <Icon size={19} strokeWidth={1.7} aria-hidden />
+        {name === "Downloads" && waiting > 0 && <span className="count" aria-label={`${waiting} active`}>{waiting}</span>}
+      </span>
       {name}
-    </button>
-  );
-  const toggle = (
-    <button className="icon" title="Show or hide the sidebar" aria-label="Show or hide the sidebar" onClick={() => setSidebar(sidebar === "open" ? "closed" : "open")}>
-      <PanelLeft size={16} aria-hidden />
     </button>
   );
 
   return (
     <div className="app">
-      {sidebar === "open" && (
-        <div className="sidebar">
-          <div className="titlebar" data-tauri-drag-region>{toggle}</div>
-          <nav className="nav" aria-label="Main">{MAIN.map(item)}</nav>
-          {inSettings ? (
-            <nav className="nav section" aria-label="Settings">
-              <h2>Settings</h2>
-              {SETTINGS.map(item)}
-            </nav>
-          ) : (
-            <ChatList current={page === "Chat" ? chatId : null} version={chatsVersion} onOpen={openChat} onChanged={chatsChanged} />
-          )}
-          <div className="foot">
-            <button className="icon" title="Settings (⌘,)" aria-label="Settings" aria-current={inSettings ? "page" : undefined} onClick={() => setPage("General")}>
-              <Settings size={16} aria-hidden />
+      <div className="titlebar" data-tauri-drag-region>
+        <div className="side" data-tauri-drag-region>
+          {page === "Chat" && (
+            <button className="icon" title="Show or hide the chats" aria-label="Show or hide the chats" aria-pressed={list === "open"} onClick={() => setList(list === "open" ? "closed" : "open")}>
+              <PanelLeft size={16} aria-hidden />
             </button>
-          </div>
-        </div>
-      )}
-      <div className="content">
-        <div className={`titlebar ${sidebar === "open" ? "" : "alone"}`} data-tauri-drag-region>
-          <div className="side" data-tauri-drag-region>{sidebar !== "open" && toggle}</div>
-          {page === "Chat" ? (
-            <ModelPicker
-              models={text}
-              selected={model?.id ?? null}
-              context={chat.chat.settings.context_length}
-              control={control}
-              onSelect={(id) => {
-                setLastModel(id);
-                chat.change({ model_id: id });
-              }}
-              onDiscover={() => setPage("Discover")}
-            />
-          ) : (
-            <span className="title" data-tauri-drag-region>{page}</span>
           )}
-          <div className="side end" data-tauri-drag-region>
-            <button className="icon" title="Downloads" aria-label={`Downloads${waiting ? `, ${waiting} active` : ""}`} aria-current={page === "Downloads" ? "page" : undefined} onClick={() => setPage("Downloads")}>
-              <Download size={16} aria-hidden />
-              {waiting > 0 && <span className="count">{waiting}</span>}
-            </button>
-            {page === "Chat" && (
-              <button className="icon" title="Chat settings" aria-label="Chat settings" aria-pressed={panel === "open"} onClick={() => setPanel(panel === "open" ? "closed" : "open")}>
-                <PanelRight size={16} aria-hidden />
-              </button>
-            )}
-          </div>
         </div>
-        {(page === "Chat" || page === "Images") && (control.problem || modelsError) && (
-          <div className="banner">
-            <ErrorBox action={modelsError ? "Try again" : undefined} onAction={reloadModels}>{modelsError ?? control.problem}</ErrorBox>
-          </div>
-        )}
         {page === "Chat" ? (
-          <ChatPage control={chat} model={model} panel={panel === "open"} onDiscover={() => setPage("Discover")} />
-        ) : page === "Images" ? (
-          <ImagesPage control={images} models={models} reloadModels={reloadModels} onDiscover={() => setPage("Discover")} />
+          <ModelPicker
+            models={text}
+            selected={model?.id ?? null}
+            context={chat.chat.settings.context_length}
+            control={control}
+            onSelect={(id) => {
+              setLastModel(id);
+              chat.change({ model_id: id });
+            }}
+            onSearch={searchText}
+          />
         ) : (
-          <main key={page}>
-            {page === "Models" && (
-              <ModelsPage
-                version={downloads.finished}
-                control={control}
-                onLoad={(id) => {
-                  setLastModel(id);
-                  void control.load(id);
-                }}
-              />
-            )}
-            {page === "Discover" && <DiscoverPage version={downloads.finished} onQueued={downloads.refresh} />}
-            {page === "Downloads" && <DownloadsPage list={downloads.list} refresh={downloads.refresh} onToken={() => setPage("General")} />}
-            {page === "Hardware" && <HardwarePage />}
-            {page === "Storage" && <StoragePage />}
-            {page === "General" && <GeneralPage />}
-          </main>
+          <span className="title" data-tauri-drag-region>{page}</span>
         )}
+        <div className="side end" data-tauri-drag-region>
+          {page === "Chat" && (
+            <button className="icon" title="Chat settings" aria-label="Chat settings" aria-pressed={panel === "open"} onClick={() => setPanel(panel === "open" ? "closed" : "open")}>
+              <PanelRight size={16} aria-hidden />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="below">
+        <nav className="rail" aria-label="Main">
+          {MAIN.map(([name, Icon]) => item(name, Icon))}
+          <span className="grow" />
+          {item("Downloads", Download)}
+          {item("Settings", Settings, "Settings (⌘,)")}
+        </nav>
+        <div className="content">
+          {(page === "Chat" || page === "Images") && (control.problem || modelsError) && (
+            <div className="banner">
+              <ErrorBox action={modelsError ? "Try again" : undefined} onAction={reloadModels}>{modelsError ?? control.problem}</ErrorBox>
+            </div>
+          )}
+          {page === "Chat" ? (
+            <div className="conversation">
+              {list === "open" && <ChatList current={chatId} version={chatsVersion} onOpen={openChat} onChanged={chatsChanged} />}
+              <ChatPage control={chat} model={model} panel={panel === "open"} onSearch={searchText} />
+            </div>
+          ) : page === "Images" ? (
+            <div className="conversation">
+              <ImagesPage control={images} models={models} reloadModels={reloadModels} onSearch={search} />
+            </div>
+          ) : (
+            <main key={`${page} ${modelsTab} ${settingsTab}`}>
+              {page === "Models" && (
+                <>
+                  <div className="tabs"><Tabs label="Models" names={MODELS} current={modelsTab} onChange={setModelsTab} /></div>
+                  {modelsTab === "Search" ? (
+                    <SearchPage version={downloads.finished} kind={kind} onKind={setKind} onQueued={downloads.refresh} />
+                  ) : (
+                    <InstalledPage
+                      version={downloads.finished}
+                      control={control}
+                      onLoad={(id) => {
+                        setLastModel(id);
+                        void control.load(id);
+                      }}
+                    />
+                  )}
+                </>
+              )}
+              {page === "Settings" && (
+                <>
+                  <div className="tabs"><Tabs label="Settings" names={SETTINGS} current={settingsTab} onChange={setSettingsTab} /></div>
+                  {settingsTab === "General" ? <GeneralPage /> : settingsTab === "Hardware" ? <HardwarePage /> : <StoragePage />}
+                </>
+              )}
+              {page === "Downloads" && (
+                <DownloadsPage
+                  list={downloads.list}
+                  refresh={downloads.refresh}
+                  onToken={() => {
+                    setSettingsTab("General");
+                    setPage("Settings");
+                  }}
+                />
+              )}
+            </main>
+          )}
+        </div>
       </div>
       {control.dialog}
     </div>

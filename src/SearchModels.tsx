@@ -79,8 +79,14 @@ function Card({ entry, onDownload }: { entry: Entry; onDownload: (offer: Offer) 
   );
 }
 
-export function DiscoverPage({ version, onQueued }: { version: number; onQueued: () => void }) {
-  const [kind, setKind] = useState<Kind>("text");
+interface Props {
+  version: number;
+  kind: Kind;
+  onKind: (kind: Kind) => void;
+  onQueued: () => void;
+}
+
+export function SearchPage({ version, kind, onKind, onQueued }: Props) {
   const [all, setAll] = useState(false);
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
@@ -123,7 +129,7 @@ export function DiscoverPage({ version, onQueued }: { version: number; onQueued:
   });
 
   return (
-    <Page title="Discover">
+    <Page>
       <form className="search" onSubmit={submit}>
         <Search size={15} aria-hidden />
         <input
@@ -143,7 +149,7 @@ export function DiscoverPage({ version, onQueued }: { version: number; onQueued:
       <div className="filters">
         <div className="segments" role="group" aria-label="Kind">
           {(["text", "image", "lora"] as const).map((k) => (
-            <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+            <button key={k} aria-pressed={kind === k} onClick={() => onKind(k)}>
               {{ text: "Text", image: "Image", lora: "LoRA" }[k]}
             </button>
           ))}

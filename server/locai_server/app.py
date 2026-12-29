@@ -65,6 +65,7 @@ class ChatSettings(BaseModel):
 
 class ChatRequest(BaseModel):
     title: str | None = None
+    pinned: bool | None = None
     model_id: str | None = None
     settings: ChatSettings = ChatSettings()
 
@@ -328,6 +329,8 @@ def create_app(
 
     @app.put("/api/chats/{id}")
     async def change_chat(id: str, ask: ChatRequest) -> dict:
+        if ask.pinned is not None:
+            chats.pin(id, ask.pinned)
         return chats.change(id, ask.title, ask.model_id, ask.settings.given())
 
     @app.delete("/api/chats/{id}")

@@ -32,7 +32,11 @@ export function useEngine() {
   const [engine, setEngine] = useState<Engine>(NONE);
   const [problem, setProblem] = useState<string | null>(null);
   const { run, dialog } = useMemoryCheck();
-  const refresh = useCallback(() => api.engine().then(setEngine, () => setEngine(NONE)), []);
+  const refresh = useCallback(() => {
+    // The same state is not a change: otherwise the window would be drawn again every second.
+    const show = (next: Engine) => setEngine((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    return api.engine().then(show, () => show(NONE));
+  }, []);
   useEffect(() => {
     void refresh();
     const timer = setInterval(refresh, 1000);

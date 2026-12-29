@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS downloads (
   id TEXT PRIMARY KEY, position INTEGER NOT NULL, state TEXT NOT NULL, data TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS chats (
-  id TEXT PRIMARY KEY, title TEXT NOT NULL, model_id TEXT, settings TEXT NOT NULL, updated REAL NOT NULL
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, model_id TEXT, settings TEXT NOT NULL, updated REAL NOT NULL,
+  pinned INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS messages (
   id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE,
@@ -31,6 +32,8 @@ class Store:
         self._db.execute("PRAGMA foreign_keys=ON")
         self._db.create_function("fold", 1, str.casefold, deterministic=True)  # LIKE only folds English letters
         self._db.executescript(_SCHEMA)
+        if "pinned" not in [column[1] for column in self._db.execute("PRAGMA table_info(chats)")]:  # before 0.2.0
+            self._db.execute("ALTER TABLE chats ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
 
     def _run(self, sql: str, values: tuple = ()) -> list:
         with self._lock:
@@ -73,11 +76,11 @@ class Store:
 
     def chats(self, search: str) -> list[dict]:
         rows = self._run(
-            "SELECT id, title, updated FROM chats WHERE ?1 = '' OR instr(fold(title), ?1) OR EXISTS "
-            "(SELECT 1 FROM messages WHERE chat_id = chats.id AND instr(fold(content), ?1)) ORDER BY updated DESC",
+            "SELECT id, title, updated, pinned FROM chats WHERE ?1 = '' OR instr(fold(title), ?1) OR EXISTS "
+            "(SELECT 1 FROM messages WHERE chat_id = chats.id AND instr(fold(content), ?1)) ORDER BY pinned DESC, updated DESC",
             (search,),
         )
-        return [{"id": id, "title": title, "updated": updated} for id, title, updated in rows]
+        return [{"id": id, "title": title, "updated": updated, "pinned": bool(pin)} for id, title, updated, pin in rows]
 
     def chat(self, id: str) -> dict | None:
         rows = self._run("SELECT title, model_id, settings FROM chats WHERE id = ?", (id,))
@@ -88,10 +91,13 @@ class Store:
 
     def save_chat(self, chat: dict, touch: bool = False) -> None:
         self._run(
-            "INSERT INTO chats VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO UPDATE SET title = ?2, model_id = ?3, "
+            "INSERT INTO chats (id, title, model_id, settings, updated) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO UPDATE SET title = ?2, model_id = ?3, "
             "settings = ?4, updated = CASE WHEN ?6 THEN ?5 ELSE updated END",
             (chat["id"], chat["title"], chat["model_id"], json.dumps(chat["settings"]), time.time(), touch),
         )
+
+    def pin_chat(self, id: str, pinned: bool) -> None:
+        self._run("UPDATE chats SET pinned = ? WHERE id = ?", (pinned, id))
 
     def delete_chat(self, id: str) -> None:
         self._run("DELETE FROM chats WHERE id = ?", (id,))

@@ -1,7 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, messageOf, type ImageSettings, type Model } from "./api";
+import { api, messageOf, type ImageSettings, type Kind, type Model } from "./api";
 import { NumberField, Slider } from "./fields";
 import { disk } from "./ui";
 
@@ -40,13 +40,13 @@ export function useForm(models: Model[] | null) {
 
 export type FormControl = ReturnType<typeof useForm>;
 
-function Loras({ control, reloadModels, onDiscover }: { control: FormControl; reloadModels: () => Promise<void>; onDiscover: () => void }) {
+function Loras({ control, reloadModels, onSearch }: { control: FormControl; reloadModels: () => Promise<void>; onSearch: (kind: Kind) => void }) {
   const { form, setForm, fitting, loras } = control;
   const [problem, setProblem] = useState<string | null>(null);
   const add = (id: string, name: string) => setForm((f) => ({ ...f, loras: [...loras, { id, name, strength: 1 }] }));
   const choose = async (value: string) => {
     setProblem(null);
-    if (value === "discover") return onDiscover();
+    if (value === "search") return onSearch("lora");
     if (value !== "file") {
       const lora = fitting.find((m) => m.id === value)!;
       return add(value, nameOf(lora));
@@ -73,7 +73,7 @@ function Loras({ control, reloadModels, onDiscover }: { control: FormControl; re
             <option key={m.id} value={m.id}>{nameOf(m)} · {m.quant} · {disk(m.size_bytes)}</option>
           ))}
           <option value="file">From a file…</option>
-          <option value="discover">Find in Discover</option>
+          <option value="search">Find more…</option>
         </select>
       </div>
       {problem && <p className="problem">{problem}</p>}
@@ -101,11 +101,11 @@ function Loras({ control, reloadModels, onDiscover }: { control: FormControl; re
 interface Props {
   control: FormControl;
   reloadModels: () => Promise<void>;
-  onDiscover: () => void;
+  onSearch: (kind: Kind) => void;
   onGenerate: () => void;
 }
 
-export function ImageForm({ control, reloadModels, onDiscover, onGenerate }: Props) {
+export function ImageForm({ control, reloadModels, onSearch, onGenerate }: Props) {
   const { form, setForm, usable, model } = control;
   const change = (values: Partial<Form>) => setForm((f) => ({ ...f, ...values }));
   const options = model?.options;
@@ -136,7 +136,7 @@ export function ImageForm({ control, reloadModels, onDiscover, onGenerate }: Pro
               ))}
             </select>
           ) : (
-            <button className="button wide" onClick={onDiscover}>Find an image model</button>
+            <button className="button wide" onClick={() => onSearch("image")}>Find an image model</button>
           )}
         </div>
         <div className="setting">
@@ -168,7 +168,7 @@ export function ImageForm({ control, reloadModels, onDiscover, onGenerate }: Pro
           {row("Seed", <NumberField label="Seed" value={form.seed} min={0} max={MAX_SEED} step={1} empty="Random" onChange={(seed) => change({ seed })} />)}
           {row("Number of images", <NumberField label="Number of images" value={form.count} min={1} max={10} step={1} onChange={(count) => change({ count: count! })} />)}
         </div>
-        {options?.lora && <Loras control={control} reloadModels={reloadModels} onDiscover={onDiscover} />}
+        {options?.lora && <Loras control={control} reloadModels={reloadModels} onSearch={onSearch} />}
       </div>
       <button className="button primary wide" title="⌘Return" disabled={!model || !form.prompt.trim()} onClick={onGenerate}>Generate</button>
     </aside>

@@ -78,9 +78,9 @@ export function DownloadsPage({ list, refresh, onToken }: { list: Download[]; re
     refresh();
   };
   return (
-    <Page title="Downloads">
+    <Page>
       {error && <ErrorBox action="Close" onAction={() => setError(null)}>{error}</ErrorBox>}
-      {list.length === 0 && <p className="note">No downloads. Find a model in Discover.</p>}
+      {list.length === 0 && <p className="note">No downloads. Find a model in Models › Search.</p>}
       {list.map((d) => (
         <Row key={d.id} d={d} act={act} onCancel={() => setCancelling(d)} onToken={onToken} />
       ))}

@@ -1,10 +1,11 @@
-import { ArrowUp, Pencil, RotateCcw, Square } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Pencil, RotateCcw, Square } from "lucide-react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, messageOf, type Chat, type ChatSettings, type Message, type Model } from "./api";
 import { ChatSettingsPanel } from "./ChatSettings";
 import { CopyButton, Markdown } from "./Markdown";
 import { ErrorBox } from "./ui";
 import { DEFAULT_CONTEXT, useMemoryCheck } from "./useEngine";
+import { useFollow } from "./useFollow";
 
 const DEFAULTS: ChatSettings = { system_prompt: "", temperature: 0.7, top_p: 0.95, max_tokens: null, context_length: DEFAULT_CONTEXT };
 const BLANK: Chat = { id: "", title: "New chat", model_id: null, settings: DEFAULTS, messages: [] };
@@ -38,32 +39,12 @@ export function useChat(id: string | null, defaultModel: string | null, onCreate
 
   const last = chat.messages.at(-1);
   const active = isActive(last);
-  const answering = active ? last!.id : null;
-  useEffect(() => {
-    if (!answering) return;
-    const stop = new AbortController();
-    let first = true;
-    const change = (line: Message) => {
-      const whole = first; // the first line has the whole text, the next ones only what is new
-      first = false;
-      setChat((c) => ({
-        ...c,
-        messages: c.messages.map((m) =>
-          m.id !== line.id ? m
-          : whole ? line
-          : { ...line, content: m.content + line.content, thinking: m.thinking + line.thinking },
-        ),
-      }));
-    };
-    const finish = () => {
-      if (stop.signal.aborted) return;
-      // Also covers an answer that ended before we began to listen.
-      api.chat(shown.current).then((c) => !stop.signal.aborted && setChat(c), (e) => setError(messageOf(e)));
-      onChanged();
-    };
-    api.live(chat.id, stop.signal, change).then(finish, finish);
-    return () => stop.abort();
-  }, [answering, chat.id, onChanged]);
+  /** The answer on the screen has ended: takes its final state from the server. */
+  const finished = useCallback(() => {
+    const id = shown.current;
+    api.chat(id).then((c) => shown.current === id && setChat(c), (e) => setError(messageOf(e)));
+    onChanged();
+  }, [onChanged]);
 
   const model_id = chat.model_id ?? defaultModel;
   const change = (values: { model_id?: string; settings?: Partial<ChatSettings> }) => {
@@ -94,7 +75,7 @@ export function useChat(id: string | null, defaultModel: string | null, onCreate
     }
   };
   const stop = () => api.stop(chat.id).then((c) => shown.current === c.id && setChat(c), (e) => setError(messageOf(e)));
-  return { chat, model_id, active, error, dialog, change, answer, stop, clearError: () => setError(null) };
+  return { chat, model_id, active, error, dialog, change, answer, stop, finished, clearError: () => setError(null) };
 }
 
 type Control = ReturnType<typeof useChat>;
@@ -119,7 +100,16 @@ function Facts({ message: m }: { message: Message }) {
   return <span className="facts">{parts.join(" · ")}</span>;
 }
 
-function Answer({ message: m, busy, onRepeat, onSmaller }: { message: Message; busy: boolean; onRepeat: () => void; onSmaller: () => void }) {
+const Paragraph = memo(({ text }: { text: string }) => <p>{text}</p>);
+
+interface AnswerProps {
+  message: Message;
+  busy: boolean;
+  onRepeat: (id: string) => void;
+  onSmaller: () => void;
+}
+
+const Answer = memo(({ message: m, busy, onRepeat, onSmaller }: AnswerProps) => {
   const working = isActive(m);
   return (
     <article className="message assistant">
@@ -128,7 +118,7 @@ function Answer({ message: m, busy, onRepeat, onSmaller }: { message: Message; b
       {m.thinking && (
         <details className="thinking" open={working && !m.content}>
           <summary>{working && !m.content ? "Thinking…" : "Thoughts"}</summary>
-          <p>{m.thinking}</p>
+          {m.thinking.split(/\n{2,}/).map((text, i) => <Paragraph key={i} text={text} />)}
         </details>
       )}
       {m.content && <Markdown text={m.content} />}
@@ -139,7 +129,7 @@ function Answer({ message: m, busy, onRepeat, onSmaller }: { message: Message; b
       )}
       {!working && (
         <footer>
-          <button className="icon small" title="Regenerate" aria-label="Regenerate" disabled={busy} onClick={onRepeat}>
+          <button className="icon small" title="Regenerate" aria-label="Regenerate" disabled={busy} onClick={() => onRepeat(m.id)}>
             <RotateCcw size={14} aria-hidden />
           </button>
           {m.content && <CopyButton text={() => m.content} />}
@@ -148,9 +138,44 @@ function Answer({ message: m, busy, onRepeat, onSmaller }: { message: Message; b
       )}
     </article>
   );
+});
+
+/** Listens to an unfinished answer by itself, so that new words redraw only this message and not the whole window. */
+function LiveAnswer({ chat, onFinish, ...props }: AnswerProps & { chat: string; onFinish: () => void }) {
+  const { id } = props.message;
+  const active = isActive(props.message);
+  const [now, setNow] = useState(props.message);
+  useEffect(() => {
+    if (!active) return;
+    const stop = new AbortController();
+    let whole: Message | null = null; // the first line has the whole text, the next ones only what is new
+    let frame = 0;
+    const change = (line: Message) => {
+      whole = whole ? { ...line, content: whole.content + line.content, thinking: whole.thinking + line.thinking } : line;
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        setNow(whole!);
+      });
+    };
+    // Also covers an answer that ended before we began to listen.
+    const finish = () => stop.signal.aborted || onFinish();
+    api.live(chat, stop.signal, change).then(finish, finish);
+    return () => {
+      stop.abort();
+      cancelAnimationFrame(frame);
+    };
+  }, [chat, id, active, onFinish]);
+  return <Answer {...props} message={active ? now : props.message} />;
 }
 
-function Question({ message: m, busy, isLast, onEdit }: { message: Message; busy: boolean; isLast: boolean; onEdit: (text: string) => Promise<boolean> }) {
+interface QuestionProps {
+  message: Message;
+  busy: boolean;
+  isLast: boolean;
+  onEdit: (id: string, text: string) => Promise<boolean>;
+}
+
+const Question = memo(({ message: m, busy, isLast, onEdit }: QuestionProps) => {
   const [text, setText] = useState<string | null>(null);
   if (text !== null)
     return (
@@ -159,7 +184,7 @@ function Question({ message: m, busy, isLast, onEdit }: { message: Message; busy
         <footer>
           {!isLast && <span className="facts grow">Everything below this message will be replaced</span>}
           <button className="button" onClick={() => setText(null)}>Cancel</button>
-          <button className="button primary" disabled={busy || !text.trim()} onClick={async () => (await onEdit(text)) && setText(null)}>
+          <button className="button primary" disabled={busy || !text.trim()} onClick={async () => (await onEdit(m.id, text)) && setText(null)}>
             Send
           </button>
         </footer>
@@ -176,7 +201,7 @@ function Question({ message: m, busy, isLast, onEdit }: { message: Message; busy
       </footer>
     </article>
   );
-}
+});
 
 // Unsent texts survive a visit to another page or chat.
 const drafts = new Map<string, string>();
@@ -235,49 +260,53 @@ function Composer({ control, hasModel }: { control: Control; hasModel: boolean }
   );
 }
 
-export function ChatPage({ control, model, panel, onDiscover }: { control: Control; model: Model | undefined; panel: boolean; onDiscover: () => void }) {
-  const { chat, active, answer } = control;
-  const scroller = useRef<HTMLDivElement>(null);
-  const atEnd = useRef(true);
-  // Follow the answer, unless the user has scrolled up to read.
-  useLayoutEffect(() => {
-    atEnd.current = true;
-  }, [chat.id, chat.messages.length]);
-  useLayoutEffect(() => {
-    if (atEnd.current) scroller.current!.scrollTop = scroller.current!.scrollHeight;
-  }, [chat.messages]);
+interface PageProps {
+  control: Control;
+  model: Model | undefined;
+  panel: boolean;
+  onSearch: () => void;
+}
+
+export function ChatPage({ control, model, panel, onSearch }: PageProps) {
+  const { chat, active, finished } = control;
+  const { box, inner, away, toEnd } = useFollow(`${chat.id} ${chat.messages.at(-1)?.id}`);
+  // The same functions all the time, so that finished messages are not drawn again.
+  const current = useRef(control);
+  current.current = control;
+  const edit = useCallback((replace: string, text: string) => current.current.answer({ text, replace }), []);
+  const repeat = useCallback((replace: string) => void current.current.answer({ replace }), []);
   return (
-    <div className="conversation">
+    <>
       <div className="middle">
-        <div
-          className="messages"
-          ref={scroller}
-          onScroll={(e) => {
-            const { scrollHeight, scrollTop, clientHeight } = e.currentTarget;
-            atEnd.current = scrollHeight - scrollTop - clientHeight < 60;
-          }}
-        >
-          {chat.messages.length === 0 && (
-            <div className="empty">
-              <h1>{model ? "What shall we talk about?" : "No model selected"}</h1>
-              {model ? <p>The model runs on this Mac. Nothing leaves it.</p> : <button className="button" onClick={onDiscover}>Find a model</button>}
-            </div>
-          )}
-          {chat.messages.map((m, i) =>
-            m.role === "user" ? (
-              <Question key={m.id} message={m} busy={active} isLast={i >= chat.messages.length - 2} onEdit={(text) => answer({ text, replace: m.id })} />
-            ) : (
-              <Answer key={m.id} message={m} busy={active} onRepeat={() => answer({ replace: m.id })} onSmaller={onDiscover} />
-            ),
-          )}
+        <div className="messages" ref={box}>
+          <div className="thread" ref={inner}>
+            {chat.messages.length === 0 && (
+              <div className="empty">
+                <h1>{model ? "What shall we talk about?" : "No model selected"}</h1>
+                {model ? <p>The model runs on this Mac. Nothing leaves it.</p> : <button className="button" onClick={onSearch}>Find a model</button>}
+              </div>
+            )}
+            {chat.messages.map((m, i) =>
+              m.role === "user" ? (
+                <Question key={m.id} message={m} busy={active} isLast={i >= chat.messages.length - 2} onEdit={edit} />
+              ) : (
+                <LiveAnswer key={m.id} chat={chat.id} message={m} busy={active} onFinish={finished} onRepeat={repeat} onSmaller={onSearch} />
+              ),
+            )}
+          </div>
         </div>
         <div className="bottom">
+          {away && (
+            <button className="latest" title="To the latest" aria-label="To the latest" onClick={toEnd}>
+              <ArrowDown size={16} aria-hidden />
+            </button>
+          )}
           {control.error && <ErrorBox action="Close" onAction={control.clearError}>{control.error}</ErrorBox>}
           <Composer control={control} hasModel={!!model} />
         </div>
       </div>
       {panel && <ChatSettingsPanel settings={chat.settings} limit={model?.context_length ?? null} onChange={(settings) => control.change({ settings })} />}
       {control.dialog}
-    </div>
+    </>
   );
 }
