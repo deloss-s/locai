@@ -4,6 +4,7 @@
   "kind": "text",
   "note": "General chat. A good first model for 16–24 GB.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
@@ -162,6 +163,7 @@
   "kind": "text",
   "note": "General chat from Google.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/gemma-4-12B-it-GGUF",
@@ -381,6 +383,7 @@
   "kind": "text",
   "note": "Reasoning model from OpenAI. Only part of it works on each token, so it is fast.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/gpt-oss-20b-GGUF",
@@ -415,6 +418,7 @@
   "kind": "text",
   "note": "Small and fast.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/Qwen3.5-4B-GGUF",
@@ -571,6 +575,7 @@
   "kind": "text",
   "note": "Small and fast, from Google.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/gemma-4-E4B-it-GGUF",
@@ -750,6 +755,7 @@
   "kind": "text",
   "note": "Tiny. Useful to check that everything works.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
@@ -836,6 +842,7 @@
   "kind": "text",
   "note": "Made for programming.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
@@ -883,6 +890,7 @@
   "kind": "text",
   "note": "Large general model.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/Muse-Glimmer-1.5-30B-GGUF",
@@ -922,6 +930,7 @@
   "kind": "text",
   "note": "Large general model.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
@@ -1046,6 +1055,7 @@
   "kind": "text",
   "note": "Large model for Macs with 64 GB or more.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
@@ -1129,10 +1139,43 @@
   ]
  },
  {
+  "title": "MOSS-Image, 8 steps",
+  "kind": "lora",
+  "note": "Makes MOSS-Image SFT about six times faster. Use 8 steps and guidance 1.",
+  "license": "apache-2.0",
+  "settings": {
+   "steps": 8,
+   "guidance": 1
+  },
+  "variants": [
+   {
+    "repo": "lodestones/MOSS-Image-SFT-8-steps-dmd",
+    "revision": "f95df83b5e90ae91ea412434b3f9b7f1c8c6314f",
+    "file": "lora.safetensors",
+    "kind": "lora",
+    "format": "LoRA",
+    "quant": "lora",
+    "bits": null,
+    "files": [
+     "lora.safetensors"
+    ],
+    "size_bytes": 1189176800,
+    "weights_bytes": 1189176800,
+    "cache": null,
+    "context_length": null,
+    "parts": {},
+    "base": "moss-image-sft",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
   "title": "MOSS-Image SFT",
   "kind": "image",
   "note": "Good at written text, English and Chinese. 50 steps, or 8 with a LoRA.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/moss-image-sft-mflux-q3",
@@ -1318,6 +1361,7 @@
   "kind": "image",
   "note": "Fast and realistic, few steps.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/z-image-turbo-mflux-q3",
@@ -1460,6 +1504,7 @@
   "kind": "image",
   "note": "The smallest and fastest here.",
   "license": "apache-2.0",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/flux2-klein-4b-mflux-q3",
@@ -1598,6 +1643,7 @@
   "kind": "image",
   "note": "Strong at written text and layout. 16 steps.",
   "license": "other",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/flux-3-image-klein-mflux-q4",
@@ -1743,6 +1789,7 @@
   "kind": "image",
   "note": "Follows long prompts closely. 8 steps.",
   "license": "other",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q4",
@@ -1922,6 +1969,7 @@
   "kind": "image",
   "note": "Wide range of styles.",
   "license": "other",
+  "settings": null,
   "variants": [
    {
     "repo": "mflux-community/krea-2-turbo-mflux-q4",

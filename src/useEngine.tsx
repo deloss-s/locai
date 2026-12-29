@@ -6,7 +6,7 @@ export const DEFAULT_CONTEXT = 8192;
 const NONE: Engine = { state: "none", model_id: null, context: null, busy: false, error: null };
 
 /** Asks before running `job` with force when the model is larger than the memory budget. */
-export function useMemoryCheck() {
+export function useMemoryCheck(what = "With this context length it") {
   const [ask, setAsk] = useState<{ error: ApiError; job: () => Promise<void> } | null>(null);
   const run = useCallback(async (job: (force: boolean) => Promise<void>) => {
     try {
@@ -17,9 +17,9 @@ export function useMemoryCheck() {
     }
   }, []);
   const dialog = ask && (
-    <Confirm title="Load this model anyway?" confirm="Load anyway" onClose={() => setAsk(null)} onConfirm={ask.job}>
+    <Confirm title="Not enough memory. Try anyway?" confirm="Try anyway" onClose={() => setAsk(null)} onConfirm={ask.job}>
       <p>
-        With this context length it needs about {memory(ask.error.memory!.need_bytes)} of memory, and models can use{" "}
+        {what} needs about {memory(ask.error.memory!.need_bytes)} of memory, and models can use{" "}
         {memory(ask.error.memory!.budget_bytes)} on this Mac. The Mac may become slow, or the model may fail to load.
       </p>
     </Confirm>

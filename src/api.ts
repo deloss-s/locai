@@ -16,7 +16,7 @@ export interface Hardware {
   models_dir: string;
 }
 
-export type Kind = "text" | "image";
+export type Kind = "text" | "image" | "lora";
 export type Label = "Recommended" | "Fits" | "Tight" | "Won’t fit" | "Unsupported";
 
 export interface Judged {
@@ -32,10 +32,56 @@ export interface Judged {
   reason: string | null;
 }
 
+export interface ImageOptions {
+  /** The number of steps the model is made for, or null when it cannot be changed. */
+  steps: number | null;
+  guidance: boolean;
+  default_guidance: number | null;
+  negative: boolean;
+  lora: boolean;
+  /** A LoRA suits models of its own family. */
+  family: string;
+}
+
 export interface Model extends Judged {
   id: string;
   source: "locai" | "lmstudio";
   repo: string;
+  /** Image models and LoRAs whose model is known. */
+  options: ImageOptions | null;
+  /** What a LoRA from the catalog was trained for. */
+  settings: { steps: number; guidance: number } | null;
+}
+
+export interface ImageLora {
+  id: string;
+  name: string;
+  strength: number;
+}
+
+export interface ImageSettings {
+  model_id: string | null;
+  prompt: string;
+  negative_prompt: string;
+  width: number;
+  height: number;
+  steps: number | null;
+  guidance: number | null;
+  seed: number | null;
+  loras: ImageLora[];
+}
+
+export interface ImageItem extends ImageSettings {
+  id: string;
+  created: number;
+  state: "queued" | "loading" | "reading" | "drawing" | "finishing" | "done" | "failed";
+  model: string;
+  step: number;
+  total: number | null;
+  seconds_left: number | null;
+  seconds: number | null;
+  file: string | null;
+  error: { code: string; message: string } | null;
 }
 
 export interface Offer extends Judged {
@@ -223,6 +269,14 @@ export const api = {
   stop: (id: string) => call<Chat>("POST", `/api/chats/${id}/stop`),
   live: (id: string, signal: AbortSignal, onLine: (line: Message) => void) =>
     readLines<Message>(`/api/chats/${id}/live`, signal, onLine),
+  images: () => call<ImageItem[]>("GET", "/api/images"),
+  makeImages: (ask: ImageSettings & { count: number; force: boolean }) => call<ImageItem[]>("POST", "/api/images", ask),
+  removeImage: (id: string) => call("DELETE", `/api/images/${id}`),
+  picture: async (id: string, size: "file" | "small", signal: AbortSignal) =>
+    (await send("GET", `/api/images/${id}/${size}`, undefined, signal)).blob(),
+  saveImage: (id: string, path: string) => call("POST", `/api/images/${id}/save`, { path }),
+  copyImage: (id: string) => call("POST", `/api/images/${id}/copy`),
+  addLora: (path: string) => call<{ id: string }>("POST", "/api/loras", { path }),
   preferences: () => call<{ idle_minutes: number }>("GET", "/api/preferences"),
   changePreferences: (idle_minutes: number) =>
     call<{ idle_minutes: number }>("PUT", "/api/preferences", { idle_minutes }),

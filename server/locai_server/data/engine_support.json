@@ -315,151 +315,336 @@
  "mflux": {
   "anima-aesthetic": {
    "repo": "circlestone-labs/Anima",
-   "guidance": true
+   "module": "mflux.models.anima.cli.anima_generate",
+   "steps": 30,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "anima-base": {
    "repo": "circlestone-labs/Anima",
-   "guidance": true
+   "module": "mflux.models.anima.cli.anima_generate",
+   "steps": 30,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "anima-turbo": {
    "repo": "circlestone-labs/Anima",
-   "guidance": true
+   "module": "mflux.models.anima.cli.anima_generate",
+   "steps": 10,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "boogu-image-turbo": {
    "repo": "Boogu/Boogu-Image-0.1-Turbo",
-   "guidance": false
+   "module": "mflux.models.boogu.cli.boogu_image_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": false
   },
   "dev": {
    "repo": "black-forest-labs/FLUX.1-dev",
-   "guidance": true
+   "module": "mflux.models.flux.cli.flux_generate",
+   "steps": 25,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "dreamlite": {
    "repo": "carlofkl/DreamLite-base",
-   "guidance": true
+   "module": "mflux.models.dreamlite.cli.dreamlite_generate",
+   "steps": 28,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": false
   },
   "dreamlite-mobile": {
    "repo": "carlofkl/DreamLite-mobile",
-   "guidance": false
+   "module": "mflux.models.dreamlite.cli.dreamlite_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": false
   },
   "ernie-image": {
    "repo": "baidu/ERNIE-Image",
-   "guidance": true
+   "module": "mflux.models.ernie_image.cli.ernie_image_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 4.0,
+   "negative": true,
+   "lora": true
   },
   "ernie-image-turbo": {
    "repo": "baidu/ERNIE-Image-Turbo",
-   "guidance": false
+   "module": "mflux.models.ernie_image.cli.ernie_image_turbo_generate",
+   "steps": 8,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "fibo": {
    "repo": "briaai/FIBO",
-   "guidance": true
+   "module": "mflux.models.fibo.cli.fibo_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": false
   },
   "fibo-lite": {
    "repo": "briaai/Fibo-lite",
-   "guidance": true
+   "module": "mflux.models.fibo.cli.fibo_generate",
+   "steps": 8,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": false
   },
   "fibo2": {
    "repo": "briaai/Fibo-2.0-dev",
-   "guidance": true
+   "module": "mflux.models.fibo2.cli.fibo2_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "flux2-klein-4b": {
    "repo": "black-forest-labs/FLUX.2-klein-4B",
-   "guidance": true
+   "module": "mflux.models.flux2.cli.flux2_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "flux2-klein-9b": {
    "repo": "black-forest-labs/FLUX.2-klein-9B",
-   "guidance": true
+   "module": "mflux.models.flux2.cli.flux2_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "flux2-klein-9b-kv": {
    "repo": "black-forest-labs/FLUX.2-klein-9b-kv",
-   "guidance": true
+   "module": "mflux.models.flux2.cli.flux2_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "flux2-klein-base-4b": {
    "repo": "black-forest-labs/FLUX.2-klein-base-4B",
-   "guidance": true
+   "module": "mflux.models.flux2.cli.flux2_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 1.0,
+   "negative": false,
+   "lora": true
   },
   "flux2-klein-base-9b": {
    "repo": "black-forest-labs/FLUX.2-klein-base-9B",
-   "guidance": true
+   "module": "mflux.models.flux2.cli.flux2_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 1.0,
+   "negative": false,
+   "lora": true
   },
   "flux3-image-klein": {
    "repo": "black-forest-labs/flux-3-image-klein",
-   "guidance": false
+   "module": "mflux.models.flux3.cli.flux3_generate",
+   "steps": 16,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "flux3-image-klein-base": {
    "repo": "black-forest-labs/flux-3-image-klein-base",
-   "guidance": true
+   "module": "mflux.models.flux3.cli.flux3_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "ideogram-4-fp8": {
    "repo": "ideogram-ai/ideogram-4-fp8",
-   "guidance": true
+   "module": "mflux.models.ideogram4.cli.ideogram4_generate",
+   "steps": null,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "ideogram-4.6-dev": {
    "repo": "ideogram-ai/Ideogram-4.6-dev",
-   "guidance": false
+   "module": "mflux.models.ideogram4_6.cli.ideogram4_6_generate",
+   "steps": 12,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": false
   },
   "iris-3b": {
    "repo": "speridlabs/iris-3b",
-   "guidance": false
+   "module": "mflux.models.iris.cli.iris_generate",
+   "steps": null,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "iris-3b-base": {
    "repo": "speridlabs/iris-3b",
-   "guidance": true
+   "module": "mflux.models.iris.cli.iris_generate",
+   "steps": 100,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "krea-2": {
    "repo": "krea/Krea-2-Turbo",
-   "guidance": true
+   "module": "mflux.models.krea2.cli.krea2_generate",
+   "steps": 8,
+   "guidance": true,
+   "default_guidance": 1.0,
+   "negative": true,
+   "lora": true
   },
   "krea-2-raw": {
    "repo": "krea/Krea-2-Raw",
-   "guidance": true
+   "module": "mflux.models.krea2.cli.krea2_generate",
+   "steps": 25,
+   "guidance": true,
+   "default_guidance": 1.0,
+   "negative": true,
+   "lora": true
   },
   "krea-dev": {
    "repo": "black-forest-labs/FLUX.1-Krea-dev",
-   "guidance": true
+   "module": "mflux.models.flux.cli.flux_generate",
+   "steps": 25,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "lens-turbo": {
    "repo": "Comfy-Org/Lens",
-   "guidance": false
+   "module": "mflux.models.lens.cli.lens_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": false
   },
   "ming-image-design": {
    "repo": "inclusionAI/Ming-Image-0.1-Design",
-   "guidance": true
+   "module": "mflux.models.ming_image.cli.ming_image_generate",
+   "steps": 12,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": false,
+   "lora": false
   },
   "moss-image-base": {
    "repo": "OpenMOSS-Team/MOSS-Image-Base",
-   "guidance": true
+   "module": "mflux.models.moss_image.cli.moss_image_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 3.0,
+   "negative": true,
+   "lora": true
   },
   "moss-image-sft": {
    "repo": "OpenMOSS-Team/MOSS-Image-SFT",
-   "guidance": true
+   "module": "mflux.models.moss_image.cli.moss_image_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 3.0,
+   "negative": true,
+   "lora": true
   },
   "qwen-image": {
    "repo": "Qwen/Qwen-Image-2512",
-   "guidance": true
+   "module": "mflux.models.qwen.cli.qwen_image_generate",
+   "steps": 20,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "qwen-image-2.1": {
    "repo": "Qwen/Qwen-Image-2.1",
-   "guidance": true
+   "module": "mflux.models.qwen21.cli.qwen21_generate",
+   "steps": 40,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "qwen-image-2.1-turbo": {
    "repo": "Qwen/Qwen-Image-2.1-Turbo",
-   "guidance": false
+   "module": "mflux.models.qwen21.cli.qwen21_generate",
+   "steps": 8,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "schnell": {
    "repo": "black-forest-labs/FLUX.1-schnell",
-   "guidance": false
+   "module": "mflux.models.flux.cli.flux_generate",
+   "steps": 4,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   },
   "sensenova-u1.5": {
    "repo": "sensenova/SenseNova-U1.5-8B-MoT",
-   "guidance": true
+   "module": "mflux.models.sensenova.cli.sensenova_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": 4.0,
+   "negative": false,
+   "lora": true
   },
   "z-image": {
    "repo": "Tongyi-MAI/Z-Image",
-   "guidance": true
+   "module": "mflux.models.z_image.cli.z_image_generate",
+   "steps": 50,
+   "guidance": true,
+   "default_guidance": null,
+   "negative": true,
+   "lora": true
   },
   "z-image-turbo": {
    "repo": "Tongyi-MAI/Z-Image-Turbo",
-   "guidance": false
+   "module": "mflux.models.z_image.cli.z_image_turbo_generate",
+   "steps": 9,
+   "guidance": false,
+   "default_guidance": null,
+   "negative": false,
+   "lora": true
   }
  }
 }

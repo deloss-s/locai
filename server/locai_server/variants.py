@@ -16,7 +16,9 @@ _SHARD = re.compile(r"^(?P<name>.+)-(?P<part>\d{5})-of-(?P<total>\d{5})\.gguf$")
 _QUANT = re.compile(r".*(?:^|[-_.])((?:(?:I?Q|TQ)\d|MXFP\d|BF16|F16|F32)(?:[-_.].*)?)$", re.IGNORECASE)
 # Vision, draft and LoRA files that sit next to the model but are not models.
 _HELPER = re.compile(r"^(mtp|dflash|draft)[-_.]|(^|[-_.])(mmproj|imatrix|lora|ngram)([-_.]|$)", re.IGNORECASE)
+_PART = re.compile(r"\d{5}-of-\d{5}")
 _MFLUX_FILE = re.compile(r"^(?:[\w-]+/)?\d+\.safetensors$")
+_LORA_KEY = re.compile(rb'"[^"]*(?:lora_?(?:A|B|up|down)\b|lora[._](?:up|down)|lokr_w)[^"]*"')
 _SIDECAR = (".json", ".jinja", ".txt", ".model")
 _NOT_CHAT_TASKS = {
     "feature-extraction", "sentence-similarity", "text-ranking", "automatic-speech-recognition", "text-to-speech",
@@ -28,8 +30,8 @@ _NOT_CHAT_TASKS = {
 @dataclass
 class Variant:
     file: str | None  # first GGUF file, or None when the whole repository is one model
-    kind: str  # text, image
-    format: str  # GGUF, MLX, mflux
+    kind: str  # text, image, lora
+    format: str  # GGUF, MLX, mflux, LoRA
     quant: str
     bits: int | None
     files: list[str]
@@ -38,7 +40,7 @@ class Variant:
     cache: list | None = None
     context_length: int | None = None
     parts: dict = field(default_factory=dict)  # image models: text_encoder and rest
-    base: str | None = None  # image models: mflux name
+    base: str | None = None  # image models and LoRAs: mflux name
     peak_bytes: int | None = None
     reason: str | None = None  # why it cannot run
 
@@ -49,6 +51,8 @@ class Variant:
     def need(self, context: int) -> int:
         if self.peak_bytes:
             return self.peak_bytes
+        if self.kind == "lora":
+            return self.weights_bytes
         if self.kind == "image":
             return image_need(self.parts.get("text_encoder", 0), self.parts.get("rest", 0))
         return text_need(self.weights_bytes, self.cache, min(context, self.context_length or context))
@@ -182,6 +186,31 @@ def image_variant(files: dict[str, int], names: list[str]) -> Variant | None:
         None, "image", "mflux", quant, _image_bits(quant), sorted(weights + keep), total + sum(files[p] for p in keep), total,
         parts={"text_encoder": text, "rest": total - text}, base=base,
         reason=None if base else "This app only creates images from text, and does not know this model",
+    )  # fmt: skip
+
+
+def is_lora(header: bytes) -> bool:
+    """Looks at the names of the weights in the first bytes of a .safetensors file."""
+    return header[8:9] == b"{" and _LORA_KEY.search(header) is not None
+
+
+def lora_files(files: dict[str, int]) -> list[str]:
+    """Files that may be LoRAs, in a place where no whole model was found."""
+    return [p for p in sorted(files) if p.endswith(".safetensors") and safe_path(p) and not _PART.search(p)]
+
+
+def lora_variant(path: str, size: int, bases: list[str], known: bool = True) -> Variant:
+    """`bases` are the models that the author names, if any."""
+    base = mflux_base(bases)
+    reason = None
+    if not known:
+        reason = "This file is not a LoRA"
+    elif bases and base is None:
+        reason = "It is made for a model that the image engine does not have"
+    elif base and not SUPPORT["mflux"][base]["lora"]:
+        reason = "The image engine cannot use LoRAs with this model"
+    return Variant(
+        path, "lora", "LoRA", PurePosixPath(path).stem, None, [path], size, size, base=base, reason=reason
     )  # fmt: skip
 
 

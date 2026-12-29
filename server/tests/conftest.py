@@ -8,6 +8,8 @@ import time
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 from locai_server.app import create_app
 from locai_server.budget import GIB
@@ -135,17 +137,26 @@ class FakeEngine:
 
     async def run(self, messages, params):
         FakeEngine.seen.append((messages, params))
-        yield {"progress": 1.0}
-        for word in list(self.script):
-            if isinstance(word, Exception):
-                FakeEngine.script = ["Again"]
+        image = self.model.format == "mflux"
+        try:
+            yield {"step": 1, "steps": params.steps} if image else {"progress": 1.0}
+            for word in list(self.script):
+                if isinstance(word, Exception):
+                    FakeEngine.script = ["Again"]
+                    self.alive = False
+                    raise word
+                if not isinstance(word, str):
+                    await asyncio.sleep(word)
+                elif not image:
+                    yield {"content": word}
+            if image:
+                info = PngInfo()
+                info.add_itxt("parameters", json.dumps(params.about, ensure_ascii=False))
+                Image.new("RGB", (8, 8)).save(params.output, pnginfo=info)
+            yield {"end": "stop", "tokens": 2, "tokens_per_second": 50.0}
+        finally:
+            if image:  # like the real one: a process per picture
                 self.alive = False
-                raise word
-            if isinstance(word, str):
-                yield {"content": word}
-            else:
-                await asyncio.sleep(word)
-        yield {"end": "stop", "tokens": 2, "tokens_per_second": 50.0}
 
     async def unload(self):
         self.alive = False
@@ -159,6 +170,7 @@ class Harness:
         self.data, self.lmstudio = tmp_path / "data", tmp_path / "lmstudio"
         self.lmstudio.mkdir()
         self.models = self.data / "models"
+        self.pictures = tmp_path / "pictures"
         self.free = 10**12
         self.http = None
         self._open = None
@@ -167,7 +179,7 @@ class Harness:
         app = create_app(
             "test-key", self.data, client=httpx.AsyncClient(transport=httpx.MockTransport(self.hub.handle)),
             keychain=self.keychain, budget=GPU_LIMIT, lmstudio_dir=self.lmstudio, free_space=lambda _: self.free,
-            make_engine=FakeEngine,
+            make_engine=FakeEngine, pictures=self.pictures,
         )  # fmt: skip
         self._open = TestClient(app, headers=KEY)
         self.http = self._open.__enter__()

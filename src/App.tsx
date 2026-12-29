@@ -10,12 +10,14 @@ import { DiscoverPage } from "./Discover";
 import { DownloadsPage } from "./Downloads";
 import { GeneralPage } from "./General";
 import { HardwarePage } from "./Hardware";
+import { ImagesPage } from "./Images";
 import { ModelPicker } from "./ModelPicker";
 import { ModelsPage } from "./Models";
 import { StoragePage } from "./Storage";
 import { ErrorBox, useLoad } from "./ui";
 import { isRunning, useDownloads } from "./useDownloads";
 import { useEngine } from "./useEngine";
+import { useImages } from "./useImages";
 
 type Page = "Chat" | "Images" | "Models" | "Discover" | "Downloads" | "Hardware" | "Storage" | "General";
 
@@ -38,6 +40,7 @@ export function App() {
   const [lastModel, setLastModel] = useSaved("model", "");
   const downloads = useDownloads();
   const control = useEngine();
+  const images = useImages();
   const { value: models, error: modelsError, reload: reloadModels } = useLoad(api.models);
 
   // The list may have changed on another page or in the LM Studio folder.
@@ -132,21 +135,17 @@ export function App() {
             )}
           </div>
         </div>
-        {page === "Chat" && (control.problem || modelsError) && (
+        {(page === "Chat" || page === "Images") && (control.problem || modelsError) && (
           <div className="banner">
             <ErrorBox action={modelsError ? "Try again" : undefined} onAction={reloadModels}>{modelsError ?? control.problem}</ErrorBox>
           </div>
         )}
         {page === "Chat" ? (
           <ChatPage control={chat} model={model} panel={panel === "open"} onDiscover={() => setPage("Discover")} />
+        ) : page === "Images" ? (
+          <ImagesPage control={images} models={models} reloadModels={reloadModels} onDiscover={() => setPage("Discover")} />
         ) : (
           <main key={page}>
-            {page === "Images" && (
-              <div className="empty">
-                <h1>Images</h1>
-                <p>Image generation arrives in stage 4.</p>
-              </div>
-            )}
             {page === "Models" && (
               <ModelsPage
                 version={downloads.finished}

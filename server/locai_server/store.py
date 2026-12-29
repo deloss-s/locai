@@ -1,4 +1,4 @@
-"""SQLite: settings, the download queue and chats."""
+"""SQLite: settings, the download queue, chats and images."""
 
 import json
 import sqlite3
@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS messages (
   id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE,
   position INTEGER NOT NULL, content TEXT NOT NULL, data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, created REAL NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS messages_by_chat ON messages (chat_id, position);
 """
 
@@ -60,6 +61,15 @@ class Store:
 
     def remove_download(self, id: str) -> None:
         self._run("DELETE FROM downloads WHERE id = ?", (id,))
+
+    def images(self) -> list[dict]:
+        return [json.loads(data) for (data,) in self._run("SELECT data FROM images ORDER BY created")]
+
+    def save_image(self, item: dict) -> None:
+        self._run("INSERT OR REPLACE INTO images VALUES (?, ?, ?)", (item["id"], item["created"], json.dumps(item)))
+
+    def delete_image(self, id: str) -> None:
+        self._run("DELETE FROM images WHERE id = ?", (id,))
 
     def chats(self, search: str) -> list[dict]:
         rows = self._run(

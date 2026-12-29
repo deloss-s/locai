@@ -31,7 +31,7 @@ function DeleteDialog({ model, onClose, onDone }: { model: Model; onClose: () =>
 function LoadButton({ model, control, onLoad }: { model: Model; control: EngineControl; onLoad: (id: string) => void }) {
   const { engine } = control;
   const mine = engine.model_id === model.id;
-  if (model.kind === "image" || model.label === "Unsupported") return null;
+  if (model.kind !== "text" || model.label === "Unsupported") return null;
   if (mine && engine.state === "ready")
     return <button className="button" disabled={engine.busy} onClick={control.unload}>Unload</button>;
   if (mine && engine.state === "loading") return <button className="button" onClick={control.unload}>Cancel</button>;
@@ -51,14 +51,14 @@ function Group({ title, models, control, onLoad, onDelete }: GroupProps) {
   return (
     <section className="group">
       <h2>{title}</h2>
-      {models.length === 0 && <p className="note">No {title.toLowerCase()} models yet. Find one in Discover.</p>}
+      {models.length === 0 && <p className="note">No {title === "LoRA" ? title : `${title.toLowerCase()} models`} yet. Find one in Discover.</p>}
       {models.map((model) => (
         <div className={`item ${stateOf(model) === "ready" ? "loaded" : ""}`} key={model.id}>
           <div className="grow">
             <p className="name">{model.repo.split("/")[1]}</p>
             <p className="facts">
               {model.repo.split("/")[0]} · {disk(model.size_bytes)}
-              {model.need_bytes !== null && <> · needs {memory(model.need_bytes)} of memory</>}
+              {model.need_bytes !== null && model.kind !== "lora" && <> · needs {memory(model.need_bytes)} of memory</>}
               {stateOf(model) === "ready" && <> · In memory</>}
               {stateOf(model) === "loading" && <> · Loading…</>}
             </p>
@@ -66,7 +66,7 @@ function Group({ title, models, control, onLoad, onDelete }: GroupProps) {
           </div>
           <span className="chip">{model.format}</span>
           <span className="chip">{model.quant}</span>
-          <Tag label={model.label} />
+          {(model.kind !== "lora" || model.reason) && <Tag label={model.label} />}
           <LoadButton model={model} control={control} onLoad={onLoad} />
           {model.source === "lmstudio" ? (
             <span className="origin" title="The app only reads this folder">LM Studio</span>
@@ -97,6 +97,7 @@ export function ModelsPage({ version, control, onLoad }: { version: number; cont
         <>
           <Group title="Text" models={of("text")} control={control} onLoad={onLoad} onDelete={setDeleting} />
           <Group title="Image" models={of("image")} control={control} onLoad={onLoad} onDelete={setDeleting} />
+          <Group title="LoRA" models={of("lora")} control={control} onLoad={onLoad} onDelete={setDeleting} />
         </>
       )}
       {deleting && <DeleteDialog model={deleting} onClose={() => setDeleting(null)} onDone={reload} />}

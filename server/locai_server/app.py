@@ -2,33 +2,37 @@ import asyncio
 import contextlib
 import hmac
 import json
+import random
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import library
 from .advice import from_catalog, judge, suggest
-from .budget import DEFAULT_CONTEXT, WONT_FIT, label_for, memory_budget
+from .budget import DEFAULT_CONTEXT, WONT_FIT, label_for, larger_image, memory_budget
 from .chats import Chats
 from .downloads import LOW_DISK, Downloads
-from .engines import EngineError, Model, create
+from .engines import EngineError, ImageParams, Model, create
 from .errors import AppError
 from .hardware import disk_usage, gpu_memory_limit, read_hardware, total_memory
 from .hub import Hub, is_repo, parse_reference
+from .images import Images
 from .keychain import Keychain
 from .library import LM_STUDIO, OWN, model_id
 from .runner import IDLE_MINUTES, Runner
 from .store import Store
-from .variants import SUPPORT
+from .variants import SUPPORT, Variant
 
 # The window: packaged app and the Vite dev server.
 ALLOWED_ORIGINS = ["tauri://localhost", "http://localhost:1420"]
 CATALOG = json.loads((Path(__file__).parent / "data/catalog.json").read_text())
 LM_STUDIO_DEFAULT = Path.home() / ".lmstudio/models"
+PICTURES = Path.home() / "Pictures/locai"
+MAX_SEED = 2**32 - 1
 
 
 class DownloadRequest(BaseModel):
@@ -71,6 +75,29 @@ class AnswerRequest(BaseModel):
     force: bool = False
 
 
+class LoraChoice(BaseModel):
+    id: str
+    strength: float = Field(1, ge=0, le=2)
+
+
+class ImageRequest(BaseModel):
+    model_id: str | None = None
+    prompt: str
+    negative_prompt: str = ""
+    width: int = Field(1024, ge=256, le=2048, multiple_of=16)
+    height: int = Field(1024, ge=256, le=2048, multiple_of=16)
+    steps: int | None = Field(None, ge=1, le=150)
+    guidance: float | None = Field(None, ge=1, le=20)
+    seed: int | None = Field(None, ge=0, le=MAX_SEED)
+    count: int = Field(1, ge=1, le=10)
+    loras: list[LoraChoice] = Field([], max_length=5)
+    force: bool = False
+
+
+class PathRequest(BaseModel):
+    path: str
+
+
 class LoadRequest(BaseModel):
     model_id: str
     context_length: int = Field(DEFAULT_CONTEXT, ge=512)
@@ -81,9 +108,23 @@ class PreferencesRequest(BaseModel):
     idle_minutes: int = Field(ge=0, le=24 * 60)
 
 
+def family(base: str | None) -> str | None:
+    """Models that one mflux command runs. A LoRA for one of them can suit the others."""
+    return SUPPORT["mflux"][base]["module"] if base else None
+
+
+def image_options(base: str | None) -> dict | None:
+    """The settings an image model has. For a LoRA only its family matters."""
+    if base is None:
+        return None
+    options = {k: v for k, v in SUPPORT["mflux"][base].items() if k not in ("repo", "module")}
+    return {**options, "family": family(base)}
+
+
 def create_app(
     token: str, data_dir: Path, *, client: httpx.AsyncClient | None = None, keychain=None, budget: int | None = None,
     lmstudio_dir: Path = LM_STUDIO_DEFAULT, free_space=None, make_engine=create,
+    pictures: Path = PICTURES,
 ) -> FastAPI:  # fmt: skip
     if not token:
         raise ValueError("The server needs a key")
@@ -109,9 +150,11 @@ def create_app(
     downloads = Downloads(store, hub, models_dir, free_space)
     runner = Runner(idle_minutes, make_engine)
     chats = Chats(store, runner)
+    images = Images(store, runner, pictures, data_dir / "work")
     catalog = [{**entry, "variants": [(v, from_catalog(v)) for v in entry["variants"]]} for entry in CATALOG]
     peaks = {(v["repo"], v["file"]): v["peak_bytes"] for entry in CATALOG for v in entry["variants"]}
     catalog_ids = set(peaks)
+    lora_settings = {(v["repo"], v["file"]): e.get("settings") for e in CATALOG for v in e["variants"]}
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -121,6 +164,7 @@ def create_app(
             worker.cancel()
         await asyncio.gather(*workers, return_exceptions=True)
         await chats.close()
+        await images.close()
         await runner.close()
         await client.aclose()
         store.close()
@@ -183,6 +227,8 @@ def create_app(
                     "source": model["source"],
                     "repo": model["repo"],
                     **judge(variant, limit, listed),
+                    "options": image_options(variant.base),
+                    "settings": lora_settings.get((model["repo"], variant.file)),
                 }
             )
         return result
@@ -202,25 +248,39 @@ def create_app(
 
     # The model in memory
 
-    async def prepare(model_id: str | None, context: int, force: bool) -> tuple[Model, int]:
-        """Finds the model and makes sure it can be loaded with this context length."""
+    def pick(models: list[dict], model_id: str | None, kind: str) -> tuple[Model, Variant]:
         if not model_id:
             raise AppError("no_model", "Choose a model first")
-        found = next((m for m in await asyncio.to_thread(installed) if m["id"] == model_id), None)
+        found = next((m for m in models if m["id"] == model_id), None)
         if found is None:
-            raise AppError("not_found", "This model is no longer on the disk. Choose another one", 404)
+            what = "LoRA" if kind == "lora" else "model"
+            raise AppError("not_found", f"This {what} is no longer on the disk. Choose another one", 404)
         variant = found["variant"]
-        if variant.kind != "text":
-            raise AppError("not_text", "This model makes images. Choose a text model")
+        if variant.kind != kind:
+            raise AppError(
+                "wrong_kind",
+                {"text": "Choose a text model", "image": "Choose an image model"}.get(kind, "This is not a LoRA"),
+            )
         if not variant.supported:
             raise AppError("unsupported", variant.reason)
-        context = min(context, variant.context_length or context)
         root = models_dir() if found["source"] == OWN else lmstudio()[0]
-        folder = root / found["repo"]
-        model = Model(model_id, found["repo"].split("/")[1], variant.format, folder / (variant.file or ""))
-        need, limit = variant.need(context), current_budget()
-        if need > limit and not force and not runner.has(model_id, context):
+        path = root / found["repo"] / (variant.file or "")
+        model = Model(
+            model_id, found["repo"].split("/")[1], variant.format, path, variant.base, (variant.bits or 0) < 16
+        )  # fmt: skip
+        variant.peak_bytes = peaks.get((found["repo"], variant.file))
+        return model, variant
+
+    def check_memory(need: int, force: bool) -> None:
+        limit = current_budget()
+        if need > limit and not force:
             raise AppError("wont_fit", "This model needs too much memory", 409, need_bytes=need, budget_bytes=limit)
+
+    async def prepare(model_id: str | None, context: int, force: bool) -> tuple[Model, int]:
+        """Finds the model and makes sure it can be loaded with this context length."""
+        model, variant = pick(await asyncio.to_thread(installed), model_id, "text")
+        context = min(context, variant.context_length or context)
+        check_memory(variant.need(context), force or runner.has(model.id, context))
         return model, context
 
     @app.get("/api/engine")
@@ -238,8 +298,8 @@ def create_app(
 
     @app.post("/api/engine/unload")
     async def unload_model() -> dict:
-        if chats.active:
-            raise AppError("busy", "The model is answering. Stop it first", 409)
+        if chats.active or images.active:
+            raise AppError("busy", "The model is in use. Stop it first", 409)
         await runner.unload()
         return runner.status()
 
@@ -289,6 +349,77 @@ def create_app(
     @app.get("/api/chats/{id}/live")
     async def live(id: str) -> StreamingResponse:
         return StreamingResponse(chats.watch(id), media_type="application/x-ndjson")
+
+    # Images
+
+    @app.get("/api/images")
+    async def list_images() -> list[dict]:
+        return images.list()
+
+    @app.post("/api/images")
+    async def make_images(ask: ImageRequest) -> list[dict]:
+        prompt = ask.prompt.strip()
+        if not prompt:
+            raise AppError("empty", "Write a prompt first")
+        have = await asyncio.to_thread(installed)
+        model, variant = pick(have, ask.model_id, "image")
+        options = SUPPORT["mflux"][model.base]
+        loras, extra = [], larger_image(ask.width * ask.height)
+        for choice in ask.loras:
+            lora, about = pick(have, choice.id, "lora")
+            if not options["lora"] or family(about.base) not in (None, options["module"]):
+                raise AppError("wrong_lora", f"{lora.name} is made for another model")
+            loras.append((lora, choice.strength))
+            extra += about.weights_bytes
+        check_memory(variant.need(DEFAULT_CONTEXT) + extra, ask.force)
+
+        # A setting that the model does not have must not reach the engine or the history.
+        guidance = (ask.guidance or options["default_guidance"]) if options["guidance"] else None
+        shared = {
+            "negative_prompt": ask.negative_prompt.strip() if options["negative"] and guidance != 1 else "",
+            "width": ask.width,
+            "height": ask.height,
+            "steps": (ask.steps or options["steps"]) if options["steps"] else None,
+            "guidance": guidance,
+        }
+        first = ask.seed if ask.seed is not None else random.randint(0, MAX_SEED)
+        made = []
+        for number in range(ask.count):
+            settings = {**shared, "seed": (first + number) % (MAX_SEED + 1)}
+            named = [{"name": lora.name, "strength": strength} for lora, strength in loras]
+            about = {"app": "locai", "model": model.name, "prompt": prompt, **settings, "loras": named}
+            paths = [{"path": lora.path.as_posix(), "strength": strength} for lora, strength in loras]
+            params = ImageParams(**settings, loras=paths, output="", about=about)
+            chosen = [{"id": lora.id, "name": lora.name, "strength": strength} for lora, strength in loras]
+            made.append(images.add(model, params, prompt, {"model_id": model.id, **settings, "loras": chosen}))
+        return made
+
+    @app.delete("/api/images/{id}")
+    async def remove_image(id: str) -> dict:
+        await images.remove(id)
+        return {}
+
+    @app.get("/api/images/{id}/file")
+    def image_file(id: str) -> FileResponse:
+        return FileResponse(images.file(id), media_type="image/png")
+
+    @app.get("/api/images/{id}/small")
+    def small_image(id: str) -> Response:
+        return Response(images.small(id), media_type="image/jpeg")
+
+    @app.post("/api/images/{id}/save")
+    def save_image(id: str, ask: PathRequest) -> dict:
+        images.save_copy(id, Path(ask.path))
+        return {}
+
+    @app.post("/api/images/{id}/copy")
+    async def copy_image(id: str) -> dict:
+        await images.copy(id)
+        return {}
+
+    @app.post("/api/loras")
+    def add_lora(ask: PathRequest) -> dict:
+        return {"id": library.add_lora(models_dir(), Path(ask.path))}
 
     # Discover
 
@@ -341,7 +472,7 @@ def create_app(
         if looks_like_link:
             repo, file = parse_reference(q)
             return [present(await hub.describe(repo), have, limit, file)]
-        found = await hub.search(q.strip(), "image" if kind == "image" else "text")
+        found = await hub.search(q.strip(), kind if kind in ("image", "lora") else "text")
         return [entry for d in found if (entry := present(d, have, limit))["kind"] == kind]
 
     # Downloads

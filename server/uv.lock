@@ -545,6 +545,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "httpx" },
     { name = "keyring" },
+    { name = "pillow" },
     { name = "uvicorn" },
 ]
 
@@ -568,6 +569,7 @@ requires-dist = [
     { name = "mflux", marker = "extra == 'engines'", specifier = "==0.25.0" },
     { name = "mlx", marker = "extra == 'engines'", specifier = "==0.32.2" },
     { name = "mlx-lm", marker = "extra == 'engines'", specifier = "==0.32.2" },
+    { name = "pillow" },
     { name = "uvicorn", specifier = "==0.58.0" },
 ]
 provides-extras = ["engines"]

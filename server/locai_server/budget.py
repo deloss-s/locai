@@ -36,6 +36,11 @@ def text_need(weights: int, cache: list | None, context: int = DEFAULT_CONTEXT) 
     return weights + context_cache(cache, context)
 
 
+def larger_image(pixels: int) -> int:
+    """What an image above 1024x1024 takes on top."""
+    return int(max(0, pixels / 1024**2 - 1) * IMAGE_RESERVE)
+
+
 def image_need(text_encoder: int, rest: int) -> int:
     """The text encoder is freed before the image model runs, so the two are never loaded together."""
     return max(text_encoder, rest + IMAGE_RESERVE)

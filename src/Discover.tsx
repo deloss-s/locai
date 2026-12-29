@@ -36,7 +36,7 @@ function Card({ entry, onDownload }: { entry: Entry; onDownload: (offer: Offer) 
             {entry.gated && <> · You must accept it on Hugging Face first</>}
           </p>
         </div>
-        <Tag label={offer?.label ?? "Unsupported"} />
+        {(entry.kind !== "lora" || offer?.reason) && <Tag label={offer?.label ?? "Unsupported"} />}
         <button className="icon" title="Open on Hugging Face" aria-label={`Open ${entry.title} on Hugging Face`} onClick={() => openUrl(`https://huggingface.co/${repo}`)}>
           <ExternalLink size={15} aria-hidden />
         </button>
@@ -47,12 +47,12 @@ function Card({ entry, onDownload }: { entry: Entry; onDownload: (offer: Offer) 
           <select value={index} onChange={(e) => setIndex(+e.target.value)} aria-label={`Version of ${entry.title}`}>
             {entry.variants.map((v, i) => (
               <option key={`${v.repo}#${v.file}`} value={i}>
-                {v.format} {v.quant} · {disk(v.size_bytes)} · {v.label}
+                {v.format} {v.quant} · {disk(v.size_bytes)}{entry.kind === "lora" ? "" : ` · ${v.label}`}
               </option>
             ))}
           </select>
           <span className="facts grow">
-            {offer.need_bytes !== null && (
+            {offer.need_bytes !== null && entry.kind !== "lora" && (
               <>
                 {offer.measured ? "Memory:" : "Memory: about"} {memory(offer.need_bytes)}
               </>
@@ -115,7 +115,7 @@ export function DiscoverPage({ version, onQueued }: { version: number; onQueued:
     setQuery(text.trim());
   };
 
-  // A link shows its model whatever the tab says; the catalog holds both kinds.
+  // A link shows its model whatever the tab says; the catalog holds all kinds.
   const shown = (entries ?? []).filter((e) => {
     if (query) return true;
     if (e.kind !== kind) return false;
@@ -142,9 +142,9 @@ export function DiscoverPage({ version, onQueued }: { version: number; onQueued:
       </form>
       <div className="filters">
         <div className="segments" role="group" aria-label="Kind">
-          {(["text", "image"] as const).map((k) => (
+          {(["text", "image", "lora"] as const).map((k) => (
             <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
-              {k === "text" ? "Text" : "Image"}
+              {{ text: "Text", image: "Image", lora: "LoRA" }[k]}
             </button>
           ))}
         </div>

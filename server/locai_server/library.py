@@ -2,15 +2,18 @@
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
 from .errors import AppError
 from .gguf import HEADER_BYTES, read_metadata
-from .variants import MARKER, Variant, find_variants
+from .variants import MARKER, Variant, find_variants, is_lora, lora_files, lora_variant
 
 OWN, LM_STUDIO = "locai", "lmstudio"
 PARTIAL_DIR = ".downloads"
+MY_LORAS = "my-loras"  # LoRAs added from a file on this Mac
+LORA_HEADER = 4096
 
 
 def _read_json(path: Path) -> dict | None:
@@ -68,7 +71,44 @@ def _variants(folder: Path, repo: str) -> list[Variant]:
                 variant.__dict__.update(described[0].__dict__)
         elif variant.supported and _missing_weights(folder, files):
             variant.reason = "Some files are missing"
+    if not found:
+        ours = bool(marker)  # downloaded as a LoRA, so it is shown whatever is inside
+        bases = [marker["base"]] if isinstance(marker.get("base"), str) else []
+        for path in lora_files(files):
+            known = is_lora(_head(folder / path))
+            if known or ours:
+                found.append(lora_variant(path, files[path], bases, known))
     return found
+
+
+def _head(path: Path) -> bytes:
+    try:
+        with path.open("rb") as f:
+            return f.read(LORA_HEADER)
+    except OSError:
+        return b""
+
+
+def add_lora(root: Path, source: Path) -> str:
+    """Copies a LoRA file into the models folder. Returns its id."""
+    if source.suffix.lower() != ".safetensors" or not source.is_file():
+        raise AppError("bad_file", "Choose a .safetensors file")
+    if not is_lora(_head(source)):
+        raise AppError("bad_file", "This file is not a LoRA")
+    name = re.sub(r"[^\w-]+", "-", source.stem).strip("-") or "lora"
+    folder, file = root / MY_LORAS / name, f"{name}.safetensors"
+    if (folder / file).exists():
+        raise AppError("installed", "A LoRA with this name is already here", 409)
+    if source.stat().st_size > shutil.disk_usage(root).free:
+        raise AppError("no_space", "There is not enough free disk space")
+    folder.mkdir(parents=True, exist_ok=True)
+    partial = folder / ".copying"
+    try:
+        shutil.copyfile(source, partial)
+        os.replace(partial, folder / file)
+    finally:
+        partial.unlink(missing_ok=True)
+    return model_id(OWN, f"{MY_LORAS}/{name}", file)
 
 
 def model_id(source: str, repo: str, file: str | None) -> str:

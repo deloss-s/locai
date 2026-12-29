@@ -17,6 +17,7 @@ def judge(variant: Variant, budget: int, in_catalog: bool) -> dict:
         "need_bytes": need if variant.supported else None,
         "measured": variant.peak_bytes is not None,
         "context_length": variant.context_length,
+        "base": variant.base,
         "label": label_for(need, budget, in_catalog, variant.supported),
         "reason": variant.reason,
     }

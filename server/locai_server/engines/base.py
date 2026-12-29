@@ -38,7 +38,9 @@ class Model:
     id: str
     name: str
     format: str
-    path: Path  # a GGUF file or an MLX folder
+    path: Path  # a GGUF file, or the folder of an MLX or mflux model
+    base: str | None = None  # image models: mflux name
+    compressed: bool = True
 
 
 @dataclass
@@ -47,6 +49,19 @@ class Params:
     top_p: float
     max_tokens: int | None  # None: until the context is full
     context: int
+
+
+@dataclass
+class ImageParams:
+    negative_prompt: str
+    width: int
+    height: int
+    steps: int | None  # None: the engine's own default
+    guidance: float | None
+    seed: int
+    loras: list[dict]  # path and strength
+    output: str
+    about: dict  # saved inside the picture
 
 
 class Process:
@@ -59,7 +74,7 @@ class Process:
 
     @classmethod
     async def start(cls, *command: str) -> "Process":
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("HF_", "LLAMA_", "LOCAI_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("HF_", "LLAMA_", "LOCAI_", "MFLUX_"))}
         env |= {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONUNBUFFERED": "1"}
         pipe = asyncio.subprocess.PIPE
         child = await asyncio.create_subprocess_exec(
@@ -97,7 +112,8 @@ class Process:
         killed = self._child.returncode in (-signal.SIGKILL, 128 + signal.SIGKILL)  # macOS does it to free memory
         if killed or _NO_MEMORY.search(log):
             return EngineError(*NO_MEMORY)
-        last = next((line for line in reversed(self._log) if line.strip()), "")
+        # Indented lines are pieces of source code from Python warnings.
+        last = next((line for line in reversed(self._log) if line and not line[0].isspace()), "")
         return EngineError("crashed", f"The engine stopped unexpectedly. {last[-300:]}".strip())
 
     async def stop(self) -> None:
@@ -117,8 +133,10 @@ class Process:
 
 
 class Engine(ABC):
-    """`run` yields dicts: {"progress": share}, {"content": text}, {"thinking": text} and a last one
-    {"end": stop|length|context, "tokens": n, "tokens_per_second": x}. Closing it early stops the engine."""
+    """`run` yields dicts and closing it early stops the engine.
+    Text: {"progress": share}, {"content": text}, {"thinking": text}, and at the end
+    {"end": stop|length|context, "tokens": n, "tokens_per_second": x}.
+    Images: {"loaded": true}, {"step": n, "steps": n}, {"finishing": true}, and {"end": "stop"} once the file is there."""
 
     def __init__(self, model: Model):
         self.model = model
@@ -140,7 +158,7 @@ class Engine(ABC):
         """Whether the loaded model can work with this context length without a reload."""
 
     @abstractmethod
-    def run(self, messages: list[dict], params: Params) -> AsyncIterator[dict]: ...
+    def run(self, task: list[dict] | str, params: Params | ImageParams) -> AsyncIterator[dict]: ...
 
     async def unload(self) -> None:
         if self.process:

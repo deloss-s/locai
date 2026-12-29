@@ -11,11 +11,13 @@ import httpx
 
 from .errors import AppError
 from .gguf import HEADER_BYTES, read_metadata
-from .variants import Variant, find_variants, gguf_variants, why_nothing
+from .library import LORA_HEADER
+from .variants import Variant, find_variants, gguf_variants, is_lora, lora_files, lora_variant, why_nothing
 
 ENDPOINT = "https://huggingface.co"
 _REPO = re.compile(r"^[A-Za-z0-9][\w.-]{0,95}/[A-Za-z0-9_][\w.-]{0,95}$")
 _CACHE_SECONDS = 600
+_MANY_LORAS, _LOOK_INSIDE = 60, 8
 
 
 def parse_reference(text: str) -> tuple[str, str | None]:
@@ -72,7 +74,9 @@ class Hub:
     async def search(self, query: str, kind: str) -> list[dict]:
         """Descriptions of the most downloaded matches. Repositories that fail to load are left out."""
         common = {"search": query, "sort": "downloads"}
-        if kind == "image":
+        if kind == "lora":
+            asks = [{**common, "filter": "lora", "limit": 20}]
+        elif kind == "image":
             asks = [{**common, "filter": "mflux", "limit": 14}, {**common, "pipeline_tag": "text-to-image", "limit": 6}]
         else:
             asks = [{**common, "filter": "gguf", "limit": 12}, {**common, "filter": "mlx", "limit": 12}]
@@ -123,6 +127,8 @@ class Hub:
             sizes, names, config if isinstance(config, dict) else None, meta,
             (info.get("gguf") or {}).get("architecture"), info.get("pipeline_tag"),
         )  # fmt: skip
+        if not variants and "model_index.json" not in sizes:
+            variants = await self._loras(repo, revision, sizes, names[:-1], info.get("tags") or [])
         result = {
             "repo": repo,
             "revision": revision,
@@ -138,26 +144,45 @@ class Hub:
         self._cache[repo] = (time.monotonic(), result)
         return result
 
+    async def _loras(self, repo: str, revision: str, sizes: dict, bases: list[str], tags: list[str]) -> list[Variant]:
+        paths = lora_files(sizes)[:_MANY_LORAS]
+        if "lora" not in tags and not any(t.startswith("base_model:adapter:") for t in tags):
+            # The author does not say what it is, so look inside.
+            paths = paths[:_LOOK_INSIDE]
+            heads = await asyncio.gather(*(self._head(repo, revision, p, LORA_HEADER) for p in paths))
+            paths = [p for p, head in zip(paths, heads, strict=True) if is_lora(head)]
+        return [lora_variant(p, sizes[p], bases) for p in paths]
+
     async def _gguf_header(self, repo: str, revision: str, variant: Variant) -> dict | None:
-        end = min(HEADER_BYTES, variant.size_bytes) - 1
-        url, data = self.file_url(repo, revision, variant.files[0]), b""
+        try:
+            return read_metadata(await self._head(repo, revision, variant.files[0], HEADER_BYTES))
+        except ValueError:
+            return None
+
+    async def _head(self, repo: str, revision: str, path: str, length: int) -> bytes:
+        """The first bytes of a file, or nothing if they cannot be read."""
+        url, data = self.file_url(repo, revision, path), b""
         try:
             # Streamed, so a server that ignores Range cannot make us read a whole model.
             async with (
                 self._slots,
                 self.client.stream(
-                    "GET", url, headers={**self.headers(), "Range": f"bytes=0-{end}"}, follow_redirects=True, timeout=20
+                    "GET",
+                    url,
+                    headers={**self.headers(), "Range": f"bytes=0-{length - 1}"},
+                    follow_redirects=True,
+                    timeout=20,
                 ) as response,
             ):
                 if response.status_code not in (200, 206):
-                    return None
+                    return b""
                 async for chunk in response.aiter_bytes():
                     data += chunk
-                    if len(data) >= HEADER_BYTES:
+                    if len(data) >= length:
                         break
-            return read_metadata(data)
-        except (httpx.TransportError, ValueError):
-            return None
+            return data[:length]
+        except httpx.TransportError:
+            return b""
 
 
 def raise_for_hub(status: int) -> None:

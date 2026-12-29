@@ -34,6 +34,8 @@ ENTRIES = [
     ("Muse Glimmer 1.5 30B", "text", "Large general model.", [LM + "Muse-Glimmer-1.5-30B-GGUF"]),
     ("Qwen3.8 27B", "text", "Large general model.", [LM + "Qwen3.8-27B-GGUF", LM + "Qwen3.8-27B-MLX-4bit"]),
     ("Qwen4 35B A3B", "text", "Large model for Macs with 64 GB or more.", [LM + "Qwen4-35B-A3B-GGUF"]),
+    ("MOSS-Image, 8 steps", "lora", "Makes MOSS-Image SFT about six times faster. Use 8 steps and guidance 1.",
+     ["lodestones/MOSS-Image-SFT-8-steps-dmd#lora.safetensors"]),
     *[
         (title, "image", note, [f"mflux-community/{name}-mflux-q{b}" for b in bits])
         for title, note, name, bits in [
@@ -50,6 +52,9 @@ ENTRIES = [
     ],
 ]  # fmt: skip
 
+# What a LoRA was trained for.
+SETTINGS = {"MOSS-Image, 8 steps": {"steps": 8, "guidance": 1}}
+
 # Peak memory measured on a Mac by this project (README, “Замеры”), 1024x1024, low-memory mode.
 MEASURED = {"mflux-community/moss-image-sft-mflux-q4": 7_620_000_000}
 
@@ -57,23 +62,31 @@ MEASURED = {"mflux-community/moss-image-sft-mflux-q4": 7_620_000_000}
 async def main() -> None:
     async with httpx.AsyncClient() as client:
         hub = Hub(client, lambda: None)
-        repos = [repo for *_, names in ENTRIES for repo in names]
+        repos = [name.split("#")[0] for *_, names in ENTRIES for name in names]
         described = dict(zip(repos, await asyncio.gather(*(hub.describe(r) for r in repos)), strict=True))
     result = []
     for title, kind, note, names in ENTRIES:
         variants = []
-        for repo in names:
+        for name in names:
+            repo, _, file = name.partition("#")
             info = described[repo]
             if info["gated"] or not info["variants"]:
                 raise SystemExit(f"{repo}: gated or empty: {info['reason']}")
-            for variant in info["variants"]:
+            for variant in (v for v in info["variants"] if file in ("", v.file)):
                 if variant.reason or variant.kind != kind:
                     raise SystemExit(f"{repo}: {variant.kind} {variant.reason}")
                 variant.peak_bytes = MEASURED.get(repo)
                 variants.append({"repo": repo, "revision": info["revision"], **asdict(variant)})
-        licenses = {described[r]["license"] for r in names} - {None}
+        licenses = {described[n.split("#")[0]]["license"] for n in names} - {None}
         result.append(
-            {"title": title, "kind": kind, "note": note, "license": min(licenses, default=None), "variants": variants}
+            {
+                "title": title,
+                "kind": kind,
+                "note": note,
+                "license": min(licenses, default=None),
+                "settings": SETTINGS.get(title),
+                "variants": variants,
+            }
         )
         print(f"{title}: {licenses}", [(v["format"], v["quant"], round(v["size_bytes"] / 1e9, 1)) for v in variants])
     target = Path(__file__).parent.parent / "locai_server/data/catalog.json"
