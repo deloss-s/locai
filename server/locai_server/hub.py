@@ -132,9 +132,7 @@ class Hub:
             "image": info.get("pipeline_tag") in ("text-to-image", "image-to-image"),
             "variants": variants,
             "reason": None if variants else why_nothing(sizes, names),
-            "hashes": {
-                p: {"sha256": e["lfs"]["oid"]} if e.get("lfs") else {"git": e["oid"]} for p, e in files.items()
-            },
+            "hashes": {p: {"sha256": e["lfs"]["oid"]} if e.get("lfs") else {"git": e["oid"]} for p, e in files.items()},
             "sizes": sizes,
         }
         self._cache[repo] = (time.monotonic(), result)
@@ -145,9 +143,12 @@ class Hub:
         url, data = self.file_url(repo, revision, variant.files[0]), b""
         try:
             # Streamed, so a server that ignores Range cannot make us read a whole model.
-            async with self._slots, self.client.stream(
-                "GET", url, headers={**self.headers(), "Range": f"bytes=0-{end}"}, follow_redirects=True, timeout=20
-            ) as response:
+            async with (
+                self._slots,
+                self.client.stream(
+                    "GET", url, headers={**self.headers(), "Range": f"bytes=0-{end}"}, follow_redirects=True, timeout=20
+                ) as response,
+            ):
                 if response.status_code not in (200, 206):
                     return None
                 async for chunk in response.aiter_bytes():

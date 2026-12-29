@@ -1,0 +1,89 @@
+import { Pencil, Search, SquarePen, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { api, type ChatItem } from "./api";
+import { Confirm, useLoad } from "./ui";
+
+interface Props {
+  current: string | null;
+  version: number;
+  onOpen: (id: string | null) => void;
+  onChanged: () => void;
+}
+
+export function ChatList({ current, version, onOpen, onChanged }: Props) {
+  const [text, setText] = useState("");
+  const { value: chats, reload } = useLoad(useCallback(() => api.chats(text), [text]));
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ChatItem | null>(null);
+  useEffect(() => void reload(), [version, reload]);
+
+  const rename = async (chat: ChatItem, title: string) => {
+    setRenaming(null);
+    if (!title.trim() || title === chat.title) return;
+    await api.changeChat(chat.id, { title });
+    onChanged();
+  };
+
+  return (
+    <section className="chats">
+      <header>
+        <h2>Chats</h2>
+        <button className="icon small" title="New chat (⌘N)" aria-label="New chat" onClick={() => onOpen(null)}>
+          <SquarePen size={15} aria-hidden />
+        </button>
+      </header>
+      <div className="search">
+        <Search size={13} aria-hidden />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search" aria-label="Search chats" spellCheck={false} />
+      </div>
+      <div className="list">
+        {chats?.length === 0 && <p className="facts">{text ? "Nothing found" : "No chats yet"}</p>}
+        {chats?.map((chat) => (
+          <div key={chat.id} className="chat" aria-current={chat.id === current ? "page" : undefined}>
+            {renaming === chat.id ? (
+              <input
+                autoFocus
+                defaultValue={chat.title}
+                aria-label="Chat name"
+                onFocus={(e) => e.target.select()}
+                onBlur={(e) => rename(chat, e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                  if (e.key === "Escape") setRenaming(null);
+                }}
+              />
+            ) : (
+              <>
+                <button className="open" title={chat.title} onClick={() => onOpen(chat.id)} onDoubleClick={() => setRenaming(chat.id)}>
+                  {chat.active && <span className="dot wait" aria-label="Answering" />}
+                  {chat.title}
+                </button>
+                <button className="icon small" title="Rename" aria-label={`Rename ${chat.title}`} onClick={() => setRenaming(chat.id)}>
+                  <Pencil size={13} aria-hidden />
+                </button>
+                <button className="icon small" title="Delete" aria-label={`Delete ${chat.title}`} onClick={() => setDeleting(chat)}>
+                  <Trash2 size={13} aria-hidden />
+                </button>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+      {deleting && (
+        <Confirm
+          title="Delete this chat?"
+          confirm="Delete"
+          danger
+          onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await api.deleteChat(deleting.id);
+            if (deleting.id === current) onOpen(null);
+            onChanged();
+          }}
+        >
+          <p>“{deleting.title}” will be deleted for good.</p>
+        </Confirm>
+      )}
+    </section>
+  );
+}

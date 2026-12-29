@@ -41,5 +41,3 @@ def suggest(variants: list[Variant], budget: int) -> int | None:
 
 def from_catalog(saved: dict) -> Variant:
     return replace(Variant(None, "", "", "", None, [], 0, 0), **{k: saved[k] for k in Variant.__dataclass_fields__})
-
-

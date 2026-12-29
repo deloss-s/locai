@@ -319,4 +319,3 @@ class Downloads:
         (target / MARKER).write_text(json.dumps(marker) + "\n")
         shutil.rmtree(folder, ignore_errors=True)
         self._set(item, DONE)
-

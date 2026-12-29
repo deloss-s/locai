@@ -85,6 +85,53 @@ export interface Storage {
   lmstudio_connected: boolean;
 }
 
+export interface Engine {
+  state: "none" | "loading" | "ready";
+  model_id: string | null;
+  context: number | null;
+  busy: boolean;
+  error: { code: string; message: string; model_id: string } | null;
+}
+
+export interface ChatSettings {
+  system_prompt: string;
+  temperature: number;
+  top_p: number;
+  max_tokens: number | null;
+  context_length: number;
+}
+
+export type MessageState = "queued" | "loading" | "reading" | "writing" | "done" | "stopped" | "failed";
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  thinking: string;
+  state: MessageState;
+  model: string | null;
+  progress?: number;
+  tokens: number | null;
+  speed: number | null;
+  end: "stop" | "length" | "context" | null;
+  error: { code: string; message: string } | null;
+}
+
+export interface Chat {
+  id: string;
+  title: string;
+  model_id: string | null;
+  settings: ChatSettings;
+  messages: Message[];
+}
+
+export interface ChatItem {
+  id: string;
+  title: string;
+  updated: number;
+  active: boolean;
+}
+
 export type Warning =
   | { code: "wont_fit"; need_bytes: number; budget_bytes: number }
   | { code: "low_disk"; left_bytes: number };
@@ -94,6 +141,7 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly warnings: Warning[] = [],
+    readonly memory: { need_bytes: number; budget_bytes: number } | null = null,
   ) {
     super(message);
   }
@@ -102,20 +150,39 @@ export class ApiError extends Error {
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** `connect` returns the running server, and starts a new one if it has died. */
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   const server = await invoke<{ url: string; token: string }>("connect");
   const response = await fetch(server.url + path, {
     method,
     headers: { Authorization: `Bearer ${server.token}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
+    signal,
   });
-  if (response.ok) return response.json();
+  if (response.ok) return response;
   const problem = await response.json().catch(() => ({}));
   throw new ApiError(
     problem.code ?? "server",
     problem.message ?? `The local server answered with error ${response.status}`,
     problem.warnings,
+    problem.code === "wont_fit" ? problem : null,
   );
+}
+
+const call = async <T>(method: string, path: string, body?: unknown): Promise<T> =>
+  (await send(method, path, body)).json();
+
+/** Calls `onLine` for every JSON line until the answer is finished. */
+async function readLines<T>(path: string, signal: AbortSignal, onLine: (line: T) => void) {
+  const reader = (await send("GET", path, undefined, signal)).body!.getReader();
+  const decoder = new TextDecoder();
+  let rest = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const lines = (rest + decoder.decode(value, { stream: true })).split("\n");
+    rest = lines.pop()!;
+    for (const line of lines) onLine(JSON.parse(line));
+  }
 }
 
 const query = (values: Record<string, string>) => `?${new URLSearchParams(values)}`;
@@ -140,5 +207,24 @@ export const api = {
   clean: () => call<Storage>("POST", "/api/storage/clean"),
   token: () => call<{ saved: boolean }>("GET", "/api/token"),
   saveToken: (token: string) => call<{ saved: boolean }>("PUT", "/api/token", { token }),
+  engine: () => call<Engine>("GET", "/api/engine"),
+  load: (model_id: string, context_length: number, force: boolean) =>
+    call<Engine>("POST", "/api/engine/load", { model_id, context_length, force }),
+  unload: () => call<Engine>("POST", "/api/engine/unload"),
+  chats: (q: string) => call<ChatItem[]>("GET", `/api/chats${query({ q })}`),
+  chat: (id: string) => call<Chat>("GET", `/api/chats/${id}`),
+  createChat: (model_id: string | null, settings: ChatSettings) =>
+    call<Chat>("POST", "/api/chats", { model_id, settings }),
+  changeChat: (id: string, change: { title?: string; model_id?: string; settings?: Partial<ChatSettings> }) =>
+    call<Chat>("PUT", `/api/chats/${id}`, change),
+  deleteChat: (id: string) => call("DELETE", `/api/chats/${id}`),
+  answer: (id: string, ask: { text?: string; replace?: string; force?: boolean }) =>
+    call<Chat>("POST", `/api/chats/${id}/answer`, ask),
+  stop: (id: string) => call<Chat>("POST", `/api/chats/${id}/stop`),
+  live: (id: string, signal: AbortSignal, onLine: (line: Message) => void) =>
+    readLines<Message>(`/api/chats/${id}/live`, signal, onLine),
+  preferences: () => call<{ idle_minutes: number }>("GET", "/api/preferences"),
+  changePreferences: (idle_minutes: number) =>
+    call<{ idle_minutes: number }>("PUT", "/api/preferences", { idle_minutes }),
   deleteToken: () => call<{ saved: boolean }>("DELETE", "/api/token"),
 };

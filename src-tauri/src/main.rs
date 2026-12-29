@@ -1,7 +1,9 @@
 mod server;
 
 use server::{Server, ServerInfo};
-use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, window::Color};
+use tauri::{
+    Manager, RunEvent, State, TitleBarStyle, WebviewUrl, WebviewWindowBuilder, window::Color,
+};
 
 // async: starting the server must not block the window.
 #[tauri::command(async)]
@@ -18,9 +20,11 @@ fn main() {
             let name = app.config().product_name.clone().unwrap_or_default();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(name)
-                .inner_size(1180.0, 780.0)
+                .title_bar_style(TitleBarStyle::Overlay)
+                .hidden_title(true)
+                .inner_size(1240.0, 800.0)
                 .min_inner_size(900.0, 600.0)
-                .background_color(Color(20, 21, 24, 255))
+                .background_color(Color(33, 33, 33, 255))
                 .build()?;
             Ok(())
         })

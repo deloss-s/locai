@@ -1,8 +1,9 @@
-"""SQLite: settings and the download queue."""
+"""SQLite: settings, the download queue and chats."""
 
 import json
 import sqlite3
 import threading
+import time
 from pathlib import Path
 
 _SCHEMA = """
@@ -10,6 +11,14 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS downloads (
   id TEXT PRIMARY KEY, position INTEGER NOT NULL, state TEXT NOT NULL, data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS chats (
+  id TEXT PRIMARY KEY, title TEXT NOT NULL, model_id TEXT, settings TEXT NOT NULL, updated REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL, content TEXT NOT NULL, data TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS messages_by_chat ON messages (chat_id, position);
 """
 
 
@@ -18,6 +27,8 @@ class Store:
         self._lock = threading.Lock()
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA foreign_keys=ON")
+        self._db.create_function("fold", 1, str.casefold, deterministic=True)  # LIKE only folds English letters
         self._db.executescript(_SCHEMA)
 
     def _run(self, sql: str, values: tuple = ()) -> list:
@@ -49,3 +60,63 @@ class Store:
 
     def remove_download(self, id: str) -> None:
         self._run("DELETE FROM downloads WHERE id = ?", (id,))
+
+    def chats(self, search: str) -> list[dict]:
+        rows = self._run(
+            "SELECT id, title, updated FROM chats WHERE ?1 = '' OR instr(fold(title), ?1) OR EXISTS "
+            "(SELECT 1 FROM messages WHERE chat_id = chats.id AND instr(fold(content), ?1)) ORDER BY updated DESC",
+            (search,),
+        )
+        return [{"id": id, "title": title, "updated": updated} for id, title, updated in rows]
+
+    def chat(self, id: str) -> dict | None:
+        rows = self._run("SELECT title, model_id, settings FROM chats WHERE id = ?", (id,))
+        if not rows:
+            return None
+        title, model_id, settings = rows[0]
+        return {"id": id, "title": title, "model_id": model_id, "settings": json.loads(settings)}
+
+    def save_chat(self, chat: dict, touch: bool = False) -> None:
+        self._run(
+            "INSERT INTO chats VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO UPDATE SET title = ?2, model_id = ?3, "
+            "settings = ?4, updated = CASE WHEN ?6 THEN ?5 ELSE updated END",
+            (chat["id"], chat["title"], chat["model_id"], json.dumps(chat["settings"]), time.time(), touch),
+        )
+
+    def delete_chat(self, id: str) -> None:
+        self._run("DELETE FROM chats WHERE id = ?", (id,))
+
+    def messages(self, chat_id: str) -> list[dict]:
+        rows = self._run("SELECT id, content, data FROM messages WHERE chat_id = ? ORDER BY position", (chat_id,))
+        return [{"id": id, "content": content, **json.loads(data)} for id, content, data in rows]
+
+    @staticmethod
+    def _message(message: dict) -> tuple[str, str]:
+        data = {k: v for k, v in message.items() if k not in ("id", "content")}
+        return message["content"], json.dumps(data)
+
+    def replace_messages(self, chat_id: str, messages: list[dict]) -> None:
+        with self._lock:
+            self._db.execute("BEGIN")
+            try:
+                self._db.execute("DELETE FROM messages WHERE chat_id = ?", (chat_id,))
+                self._db.executemany(
+                    "INSERT INTO messages VALUES (?, ?, ?, ?, ?)",
+                    [(m["id"], chat_id, i, *self._message(m)) for i, m in enumerate(messages)],
+                )
+                self._db.execute("COMMIT")
+            except BaseException:
+                self._db.execute("ROLLBACK")
+                raise
+
+    def save_message(self, message: dict) -> None:
+        self._run("UPDATE messages SET content = ?, data = ? WHERE id = ?", (*self._message(message), message["id"]))
+
+    def stop_unfinished(self, states: tuple[str, ...]) -> None:
+        """Answers that were being made when the app went away keep their text."""
+        marks = ", ".join("?" * len(states))
+        self._run(
+            "UPDATE messages SET data = json_set(data, '$.state', 'stopped') "
+            f"WHERE json_extract(data, '$.state') IN ({marks})",
+            states,
+        )

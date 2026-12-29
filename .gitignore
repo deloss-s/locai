@@ -6,3 +6,4 @@ target/
 __pycache__/
 .pytest_cache/
 src-tauri/gen/
+server/vendor/

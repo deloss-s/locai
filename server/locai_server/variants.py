@@ -84,8 +84,17 @@ def gguf_variants(files: dict[str, int]) -> list[Variant]:
         size = sum(files[p] for p in paths)
         missing = len(paths) != totals.get(stem, len(paths))
         found.append(
-            Variant(paths[0], "text", "GGUF", quant, _bits(quant), paths, size, size,
-                    reason="Some files are missing" if missing else None)  # fmt: skip
+            Variant(
+                paths[0],
+                "text",
+                "GGUF",
+                quant,
+                _bits(quant),
+                paths,
+                size,
+                size,
+                reason="Some files are missing" if missing else None,
+            )  # fmt: skip
         )
     return found
 

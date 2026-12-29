@@ -1,11 +1,14 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useState, type FormEvent } from "react";
 import { api, messageOf } from "./api";
+import { applyTheme, savedTheme, THEMES } from "./theme";
 import { ErrorBox, Page, useLoad } from "./ui";
 
 export function GeneralPage() {
   const { value: token, setValue, error, setError } = useLoad(api.token);
   const { value: engines } = useLoad(api.engines);
+  const { value: preferences, setValue: setPreferences } = useLoad(api.preferences);
+  const [theme, setTheme] = useState(savedTheme);
   const [text, setText] = useState("");
   const run = async (job: () => Promise<{ saved: boolean }>) => {
     try {
@@ -23,6 +26,40 @@ export function GeneralPage() {
   return (
     <Page title="General">
       {error && <ErrorBox action="Close" onAction={() => setError(null)}>{error}</ErrorBox>}
+      <section className="group">
+        <h2>Theme</h2>
+        <div className="buttons">
+          <div className="segments" role="group" aria-label="Theme">
+            {THEMES.map((name) => (
+              <button
+                key={name}
+                aria-pressed={theme === name}
+                onClick={() => {
+                  applyTheme(name);
+                  setTheme(name);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="group">
+        <h2>Free the memory</h2>
+        <p className="note">Unload the model when nobody has used it for a while. It loads again with the next message.</p>
+        <div className="buttons">
+          <select
+            aria-label="Unload the model after"
+            value={preferences?.idle_minutes ?? 15}
+            onChange={(e) => api.changePreferences(+e.target.value).then(setPreferences, (x) => setError(messageOf(x)))}
+          >
+            {[5, 15, 30, 60, 0].map((n) => (
+              <option key={n} value={n}>{n ? `After ${n} minutes` : "Never"}</option>
+            ))}
+          </select>
+        </div>
+      </section>
       <section className="group">
         <h2>Hugging Face token</h2>
         <p className="note">

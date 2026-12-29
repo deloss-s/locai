@@ -11,7 +11,9 @@ MLX = "me/tiny-mlx"
 @pytest.fixture
 def stocked(world):
     world.hub.add(REPO, {Q4: gguf(), Q8: gguf(weights=9000), "README.md": b"hi"})
-    world.hub.add(MLX, {"model.safetensors": b"w" * 4000, "config.json": QWEN, "tokenizer.json": b"{}", "hack.py": b"x"})
+    world.hub.add(
+        MLX, {"model.safetensors": b"w" * 4000, "config.json": QWEN, "tokenizer.json": b"{}", "hack.py": b"x"}
+    )
     return world
 
 

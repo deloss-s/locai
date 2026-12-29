@@ -7,18 +7,21 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, Field
 
 from . import library
 from .advice import from_catalog, judge, suggest
 from .budget import DEFAULT_CONTEXT, WONT_FIT, label_for, memory_budget
+from .chats import Chats
 from .downloads import LOW_DISK, Downloads
+from .engines import EngineError, Model, create
 from .errors import AppError
 from .hardware import disk_usage, gpu_memory_limit, read_hardware, total_memory
 from .hub import Hub, is_repo, parse_reference
 from .keychain import Keychain
 from .library import LM_STUDIO, OWN, model_id
+from .runner import IDLE_MINUTES, Runner
 from .store import Store
 from .variants import SUPPORT
 
@@ -44,9 +47,43 @@ class TokenRequest(BaseModel):
     token: str
 
 
+class ChatSettings(BaseModel):
+    system_prompt: str | None = None
+    temperature: float | None = Field(None, ge=0, le=2)
+    top_p: float | None = Field(None, gt=0, le=1)
+    max_tokens: int | None = Field(None, ge=1)  # null: until the context is full
+    context_length: int | None = Field(None, ge=512)
+
+    def given(self) -> dict:
+        values = self.model_dump(exclude_unset=True)
+        return {k: v for k, v in values.items() if v is not None or k == "max_tokens"}
+
+
+class ChatRequest(BaseModel):
+    title: str | None = None
+    model_id: str | None = None
+    settings: ChatSettings = ChatSettings()
+
+
+class AnswerRequest(BaseModel):
+    text: str | None = None
+    replace: str | None = None
+    force: bool = False
+
+
+class LoadRequest(BaseModel):
+    model_id: str
+    context_length: int = Field(DEFAULT_CONTEXT, ge=512)
+    force: bool = False
+
+
+class PreferencesRequest(BaseModel):
+    idle_minutes: int = Field(ge=0, le=24 * 60)
+
+
 def create_app(
     token: str, data_dir: Path, *, client: httpx.AsyncClient | None = None, keychain=None, budget: int | None = None,
-    lmstudio_dir: Path = LM_STUDIO_DEFAULT, free_space=None,
+    lmstudio_dir: Path = LM_STUDIO_DEFAULT, free_space=None, make_engine=create,
 ) -> FastAPI:  # fmt: skip
     if not token:
         raise ValueError("The server needs a key")
@@ -66,17 +103,25 @@ def create_app(
     def current_budget() -> int:
         return budget if budget is not None else memory_budget(total_memory(), gpu_memory_limit())
 
+    def idle_minutes() -> int:
+        return store.get("idle_minutes", IDLE_MINUTES)
+
     downloads = Downloads(store, hub, models_dir, free_space)
+    runner = Runner(idle_minutes, make_engine)
+    chats = Chats(store, runner)
     catalog = [{**entry, "variants": [(v, from_catalog(v)) for v in entry["variants"]]} for entry in CATALOG]
     peaks = {(v["repo"], v["file"]): v["peak_bytes"] for entry in CATALOG for v in entry["variants"]}
     catalog_ids = set(peaks)
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI):
-        worker = asyncio.create_task(downloads.run())
+        workers = [asyncio.create_task(downloads.run()), asyncio.create_task(runner.watch())]
         yield
-        worker.cancel()
-        await asyncio.gather(worker, return_exceptions=True)
+        for worker in workers:
+            worker.cancel()
+        await asyncio.gather(*workers, return_exceptions=True)
+        await chats.close()
+        await runner.close()
         await client.aclose()
         store.close()
 
@@ -101,6 +146,10 @@ def create_app(
     @app.exception_handler(AppError)
     async def show_error(_: Request, error: AppError):
         return JSONResponse({"code": error.code, "message": error.message, **error.details}, status_code=error.status)
+
+    @app.exception_handler(EngineError)
+    async def show_engine_error(_: Request, error: EngineError):
+        return JSONResponse({"code": error.code, "message": error.message}, status_code=400)
 
     @app.get("/api/health")
     def health() -> dict:
@@ -144,8 +193,102 @@ def create_app(
         return {"freed_bytes": freed, "files": len(files)}
 
     @app.delete("/api/models")
-    def delete_model(id: str) -> dict:
-        return {"freed_bytes": library.delete(models_dir(), id)}
+    async def delete_model(id: str) -> dict:
+        if runner.model and runner.model.id == id:
+            if runner.busy:
+                raise AppError("busy", "The model is in use. Stop it first", 409)
+            await runner.unload()
+        return {"freed_bytes": await asyncio.to_thread(library.delete, models_dir(), id)}
+
+    # The model in memory
+
+    async def prepare(model_id: str | None, context: int, force: bool) -> tuple[Model, int]:
+        """Finds the model and makes sure it can be loaded with this context length."""
+        if not model_id:
+            raise AppError("no_model", "Choose a model first")
+        found = next((m for m in await asyncio.to_thread(installed) if m["id"] == model_id), None)
+        if found is None:
+            raise AppError("not_found", "This model is no longer on the disk. Choose another one", 404)
+        variant = found["variant"]
+        if variant.kind != "text":
+            raise AppError("not_text", "This model makes images. Choose a text model")
+        if not variant.supported:
+            raise AppError("unsupported", variant.reason)
+        context = min(context, variant.context_length or context)
+        root = models_dir() if found["source"] == OWN else lmstudio()[0]
+        folder = root / found["repo"]
+        model = Model(model_id, found["repo"].split("/")[1], variant.format, folder / (variant.file or ""))
+        need, limit = variant.need(context), current_budget()
+        if need > limit and not force and not runner.has(model_id, context):
+            raise AppError("wont_fit", "This model needs too much memory", 409, need_bytes=need, budget_bytes=limit)
+        return model, context
+
+    @app.get("/api/engine")
+    async def engine() -> dict:
+        return runner.status()
+
+    @app.post("/api/engine/load")
+    async def load_model(ask: LoadRequest) -> dict:
+        model, context = await prepare(ask.model_id, ask.context_length, ask.force)
+        if runner.busy:
+            raise AppError("busy", "Another model is in use. Wait for it or stop it first", 409)
+        runner.load(model, context)
+        await asyncio.sleep(0)  # lets it start, so the answer already says "loading"
+        return runner.status()
+
+    @app.post("/api/engine/unload")
+    async def unload_model() -> dict:
+        if chats.active:
+            raise AppError("busy", "The model is answering. Stop it first", 409)
+        await runner.unload()
+        return runner.status()
+
+    @app.get("/api/preferences")
+    def preferences() -> dict:
+        return {"idle_minutes": idle_minutes()}
+
+    @app.put("/api/preferences")
+    def change_preferences(ask: PreferencesRequest) -> dict:
+        store.set("idle_minutes", ask.idle_minutes)
+        return preferences()
+
+    # Chats
+
+    @app.get("/api/chats")
+    async def list_chats(q: str = "") -> list[dict]:
+        return chats.find(q)
+
+    @app.post("/api/chats")
+    async def create_chat(ask: ChatRequest) -> dict:
+        return chats.create(ask.model_id, ask.settings.given())
+
+    @app.get("/api/chats/{id}")
+    async def get_chat(id: str) -> dict:
+        return chats.get(id)
+
+    @app.put("/api/chats/{id}")
+    async def change_chat(id: str, ask: ChatRequest) -> dict:
+        return chats.change(id, ask.title, ask.model_id, ask.settings.given())
+
+    @app.delete("/api/chats/{id}")
+    async def delete_chat(id: str) -> dict:
+        await chats.delete(id)
+        return {}
+
+    @app.post("/api/chats/{id}/answer")
+    async def answer(id: str, ask: AnswerRequest) -> dict:
+        chat = chats.get(id)
+        model, context = await prepare(chat["model_id"], chat["settings"]["context_length"], ask.force)
+        return chats.answer(id, model, context, ask.text, ask.replace)
+
+    @app.post("/api/chats/{id}/stop")
+    async def stop(id: str) -> dict:
+        await chats.stop(id)
+        return chats.get(id)
+
+    @app.get("/api/chats/{id}/live")
+    async def live(id: str) -> StreamingResponse:
+        return StreamingResponse(chats.watch(id), media_type="application/x-ndjson")
 
     # Discover
 
@@ -170,9 +313,7 @@ def create_app(
             "gated": described["gated"],
             "reason": described["reason"],
             "suggested": chosen if chosen is not None else suggest(variants, limit),
-            "variants": [
-                with_status(judge(v, limit, (repo, v.file) in catalog_ids), repo, have) for v in variants
-            ],
+            "variants": [with_status(judge(v, limit, (repo, v.file) in catalog_ids), repo, have) for v in variants],
         }
 
     def installed_ids() -> set[str]:

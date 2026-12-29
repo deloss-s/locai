@@ -62,7 +62,7 @@ export function ErrorBox({ children, action, onAction }: { children: ReactNode; 
 
 const TONES: Record<Label, string> = {
   Recommended: "good",
-  Fits: "good plain",
+  Fits: "good",
   Tight: "warn",
   "Won’t fit": "bad",
   Unsupported: "off",

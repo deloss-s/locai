@@ -3,8 +3,9 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:allow-start-dragging",
     "dialog:allow-open",
     "opener:allow-reveal-item-in-dir",
-    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://huggingface.co/*" }] }
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] }
   ]
 }

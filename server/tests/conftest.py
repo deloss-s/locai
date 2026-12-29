@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import re
@@ -109,6 +110,48 @@ class FakeKeychain:
         self.token = None
 
 
+class FakeEngine:
+    """Answers with the words of `script`. A word can be an exception to raise or a number of seconds to wait."""
+
+    script = ["Hello", " there"]
+    loads, seen, running = [], [], 0
+    load_seconds = 0
+
+    def __init__(self, model):
+        self.model, self.alive, self.context = model, False, 0
+
+    def check(self):
+        pass
+
+    def can_use(self, context):
+        return context == self.context
+
+    async def load(self, context):
+        assert FakeEngine.running == 0, "two models in memory"
+        FakeEngine.running += 1
+        self.alive, self.context = True, context
+        FakeEngine.loads.append((self.model.id, context))
+        await asyncio.sleep(self.load_seconds)
+
+    async def run(self, messages, params):
+        FakeEngine.seen.append((messages, params))
+        yield {"progress": 1.0}
+        for word in list(self.script):
+            if isinstance(word, Exception):
+                FakeEngine.script = ["Again"]
+                self.alive = False
+                raise word
+            if isinstance(word, str):
+                yield {"content": word}
+            else:
+                await asyncio.sleep(word)
+        yield {"end": "stop", "tokens": 2, "tokens_per_second": 50.0}
+
+    async def unload(self):
+        self.alive = False
+        FakeEngine.running -= 1
+
+
 class Harness:
     def __init__(self, tmp_path, monkeypatch):
         monkeypatch.setattr("locai_server.downloads.RETRY_DELAYS", (0.02,))
@@ -124,6 +167,7 @@ class Harness:
         app = create_app(
             "test-key", self.data, client=httpx.AsyncClient(transport=httpx.MockTransport(self.hub.handle)),
             keychain=self.keychain, budget=GPU_LIMIT, lmstudio_dir=self.lmstudio, free_space=lambda _: self.free,
+            make_engine=FakeEngine,
         )  # fmt: skip
         self._open = TestClient(app, headers=KEY)
         self.http = self._open.__enter__()
@@ -152,6 +196,14 @@ class Harness:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
+    for name, value in {
+        "script": ["Hello", " there"],
+        "loads": [],
+        "seen": [],
+        "running": 0,
+        "load_seconds": 0,
+    }.items():
+        monkeypatch.setattr(FakeEngine, name, value)
     harness = Harness(tmp_path, monkeypatch)
     yield harness.start()
     harness.stop()

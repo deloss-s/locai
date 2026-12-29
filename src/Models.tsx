@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, type Kind, type Model } from "./api";
 import { Confirm, disk, ErrorBox, memory, Page, Tag, useLoad } from "./ui";
+import type { EngineControl } from "./useEngine";
 
 function DeleteDialog({ model, onClose, onDone }: { model: Model; onClose: () => void; onDone: () => void }) {
   const [freed, setFreed] = useState<number | null>(null);
@@ -27,22 +28,46 @@ function DeleteDialog({ model, onClose, onDone }: { model: Model; onClose: () =>
   );
 }
 
-function Group({ title, models, onDelete }: { title: string; models: Model[]; onDelete: (model: Model) => void }) {
+function LoadButton({ model, control, onLoad }: { model: Model; control: EngineControl; onLoad: (id: string) => void }) {
+  const { engine } = control;
+  const mine = engine.model_id === model.id;
+  if (model.kind === "image" || model.label === "Unsupported") return null;
+  if (mine && engine.state === "ready")
+    return <button className="button" disabled={engine.busy} onClick={control.unload}>Unload</button>;
+  if (mine && engine.state === "loading") return <button className="button" onClick={control.unload}>Cancel</button>;
+  return <button className="button" disabled={engine.busy} onClick={() => onLoad(model.id)}>Load</button>;
+}
+
+interface GroupProps {
+  title: string;
+  models: Model[];
+  control: EngineControl;
+  onLoad: (id: string) => void;
+  onDelete: (model: Model) => void;
+}
+
+function Group({ title, models, control, onLoad, onDelete }: GroupProps) {
+  const stateOf = (model: Model) => (control.engine.model_id === model.id ? control.engine.state : "none");
   return (
     <section className="group">
       <h2>{title}</h2>
       {models.length === 0 && <p className="note">No {title.toLowerCase()} models yet. Find one in Discover.</p>}
       {models.map((model) => (
-        <div className="item" key={model.id}>
+        <div className={`item ${stateOf(model) === "ready" ? "loaded" : ""}`} key={model.id}>
           <div className="grow">
             <p className="name">{model.repo.split("/")[1]}</p>
             <p className="facts">
-              {model.repo.split("/")[0]} · {model.format} {model.quant} · {disk(model.size_bytes)}
+              {model.repo.split("/")[0]} · {disk(model.size_bytes)}
               {model.need_bytes !== null && <> · needs {memory(model.need_bytes)} of memory</>}
+              {stateOf(model) === "ready" && <> · In memory</>}
+              {stateOf(model) === "loading" && <> · Loading…</>}
             </p>
             {model.reason && <p className="problem">{model.reason}</p>}
           </div>
+          <span className="chip">{model.format}</span>
+          <span className="chip">{model.quant}</span>
           <Tag label={model.label} />
+          <LoadButton model={model} control={control} onLoad={onLoad} />
           {model.source === "lmstudio" ? (
             <span className="origin" title="The app only reads this folder">LM Studio</span>
           ) : (
@@ -57,7 +82,7 @@ function Group({ title, models, onDelete }: { title: string; models: Model[]; on
 }
 
 /** `version` changes when a download finishes, so the list is read again. */
-export function ModelsPage({ version }: { version: number }) {
+export function ModelsPage({ version, control, onLoad }: { version: number; control: EngineControl; onLoad: (id: string) => void }) {
   const { value: models, error, reload } = useLoad(api.models);
   const [deleting, setDeleting] = useState<Model | null>(null);
   useEffect(() => {
@@ -66,11 +91,12 @@ export function ModelsPage({ version }: { version: number }) {
   const of = (kind: Kind) => (models ?? []).filter((m) => m.kind === kind);
   return (
     <Page title="Models">
+      {control.problem && <ErrorBox>{control.problem}</ErrorBox>}
       {error && <ErrorBox action="Try again" onAction={reload}>{error}</ErrorBox>}
       {models && (
         <>
-          <Group title="Text" models={of("text")} onDelete={setDeleting} />
-          <Group title="Image" models={of("image")} onDelete={setDeleting} />
+          <Group title="Text" models={of("text")} control={control} onLoad={onLoad} onDelete={setDeleting} />
+          <Group title="Image" models={of("image")} control={control} onLoad={onLoad} onDelete={setDeleting} />
         </>
       )}
       {deleting && <DeleteDialog model={deleting} onClose={() => setDeleting(null)} onDone={reload} />}

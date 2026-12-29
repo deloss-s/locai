@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "setup": "npm install && uv sync --project server --extra engines",
+    "setup": "npm install && uv sync --project server --extra engines && server/.venv/bin/python server/tools/fetch_llama.py",
     "app": "PATH=/opt/homebrew/opt/rustup/bin:$PATH tauri dev",
     "app:build": "PATH=/opt/homebrew/opt/rustup/bin:$PATH tauri build",
     "test": "uv run --directory server --extra engines pytest -q"
@@ -17,7 +17,10 @@
     "@tauri-apps/plugin-opener": "^2.7.3",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
