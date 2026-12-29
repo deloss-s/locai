@@ -1,34 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#2b3f78"/><stop offset="0.55" stop-color="#18213f"/><stop offset="1" stop-color="#0e1326"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#a274ff"/><stop offset="0.5" stop-color="#6d3fe0"/><stop offset="1" stop-color="#35177f"/>
     </linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#b9ccff" stop-opacity="0.55"/><stop offset="0.4" stop-color="#8fb0ff" stop-opacity="0.08"/><stop offset="1" stop-color="#8fb0ff" stop-opacity="0.14"/>
-    </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4c74d9"/><stop offset="0.5" stop-color="#8fb0ff"/><stop offset="0.82" stop-color="#ffe1c4"/>
-    </linearGradient>
-    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9df0"/><stop offset="1" stop-color="#5d7fdc"/></linearGradient>
-    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c74d9"/><stop offset="1" stop-color="#3a58ac"/></linearGradient>
-    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4488"/><stop offset="1" stop-color="#1b2850"/></linearGradient>
-    <radialGradient id="glow"><stop offset="0" stop-color="#fff3e2" stop-opacity="0.95"/><stop offset="1" stop-color="#ffe1c4" stop-opacity="0"/></radialGradient>
-    <filter id="soft" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="26"/></filter>
-    <path id="bubble" d="M352 268H672A104 104 0 0 1 776 372V580A104 104 0 0 1 672 684H476L356 792Q336 808 336 782V683A104 104 0 0 1 248 580V372A104 104 0 0 1 352 268Z"/>
-    <clipPath id="inside"><use href="#bubble"/></clipPath>
   </defs>
   <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
-  <rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="url(#edge)" stroke-width="6"/>
-  <g transform="translate(512 519) scale(1.18) translate(-512 -533)">
-  <use href="#bubble" y="26" fill="#060914" opacity="0.6" filter="url(#soft)"/>
-  <g clip-path="url(#inside)">
-    <rect x="240" y="260" width="544" height="560" fill="url(#sky)"/>
-    <circle cx="610" cy="420" r="150" fill="url(#glow)"/>
-    <circle cx="610" cy="420" r="58" fill="#fffaf2"/>
-    <path d="M240 560L356 430Q372 412 388 430L470 522L528 470Q542 458 556 470L790 660V830H240Z" fill="url(#far)"/>
-    <path d="M240 640L330 560Q346 546 362 560L450 636L586 512Q604 496 622 512L790 650V830H240Z" fill="url(#mid)"/>
-    <path d="M240 676Q330 610 440 650T640 636T790 610V830H240Z" fill="url(#near)"/>
+  <rect x="103" y="103" width="818" height="818" rx="183" fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="6"/>
+  <path d="M292 385L512 258M292 385L512 512M292 385L512 766M292 639L512 258M292 639L512 512M292 639L512 766M512 258L732 385M512 512L732 385M512 766L732 385M512 258L732 639M512 512L732 639M512 766L732 639" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="30"/>
+  <g fill="#e2d4ff">
+    <circle cx="292" cy="385" r="66"/>
+    <circle cx="292" cy="639" r="66"/>
+    <circle cx="512" cy="258" r="66"/>
+    <circle cx="512" cy="766" r="66"/>
+    <circle cx="732" cy="385" r="66"/>
+    <circle cx="732" cy="639" r="66"/>
   </g>
-  <use href="#bubble" fill="none" stroke="#e6eeff" stroke-opacity="0.9" stroke-width="16" stroke-linejoin="round"/>
-  </g>
+  <circle cx="512" cy="512" r="96" fill="#fff"/>
 </svg>
