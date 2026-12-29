@@ -130,6 +130,11 @@ export function ImagesPage({ control, models, reloadModels, onDiscover }: Props)
   };
   const reuse = ({ model_id, prompt, negative_prompt, width, height, steps, guidance, seed, loras }: ImageItem) =>
     form.setForm((f) => ({ ...f, model_id, prompt, negative_prompt, width, height, steps, guidance, seed, loras }));
+  // About half the pixels in the same shape, or nothing when it is small already.
+  const smaller = ({ width, height }: ImageItem) => {
+    const side = (n: number) => Math.round((n * 0.75) / 64) * 64;
+    return Math.min(width, height) > 512 ? { width: side(width), height: side(height) } : null;
+  };
   const saveAs = async (i: ImageItem) => {
     const path = await save({ title: "Save the picture", defaultPath: i.file!.split("/").pop(), filters: [{ name: "PNG", extensions: ["png"] }] });
     if (path) await api.saveImage(i.id, path);
@@ -168,7 +173,17 @@ export function ImagesPage({ control, models, reloadModels, onDiscover }: Props)
               <div className="buttons">
                 {isWorking(item) && <button className="button" onClick={() => remove([item]).catch(fail)}><X size={14} aria-hidden /> Cancel</button>}
                 {working.length > 1 && isWorking(item) && <button className="button" onClick={() => remove(working).catch(fail)}>Cancel all {working.length}</button>}
-                {item.state === "failed" && <button className="button primary" onClick={() => make(item, 1, item.id)}>Try again</button>}
+                {item.state === "failed" && item.error?.code === "out_of_memory" && (
+                  <>
+                    {smaller(item) && (
+                      <button className="button primary" onClick={() => make({ ...item, ...smaller(item) }, 1, item.id)}>
+                        Try {smaller(item)!.width} × {smaller(item)!.height}
+                      </button>
+                    )}
+                    <button className="button" onClick={onDiscover}>Find a smaller model</button>
+                  </>
+                )}
+                {item.state === "failed" && <button className={`button ${item.error?.code === "out_of_memory" ? "" : "primary"}`} onClick={() => make(item, 1, item.id)}>Try again</button>}
                 {item.state === "done" && (
                   <>
                     <button className="button" onClick={() => saveAs(item).catch(fail)}><Download size={14} aria-hidden /> Save</button>

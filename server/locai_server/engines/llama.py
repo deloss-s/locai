@@ -22,7 +22,7 @@ class LlamaEngine(Engine):
     def check(self) -> None:
         super().check()
         if not BINARY.exists():
-            raise EngineError("no_engine", "llama.cpp is not installed. Run: npm run setup")
+            raise EngineError("no_engine", "llama.cpp is missing. Install the app again")
 
     def can_use(self, context: int) -> bool:
         return context == self._context

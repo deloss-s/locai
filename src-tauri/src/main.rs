@@ -16,7 +16,8 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            app.manage(Server::new(app.path().app_data_dir()?));
+            let paths = app.path();
+            app.manage(Server::new(&paths.resource_dir()?, paths.app_data_dir()?));
             let name = app.config().product_name.clone().unwrap_or_default();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title(name)

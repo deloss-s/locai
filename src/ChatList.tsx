@@ -16,6 +16,13 @@ export function ChatList({ current, version, onOpen, onChanged }: Props) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ChatItem | null>(null);
   useEffect(() => void reload(), [version, reload]);
+  // An answer may end while its chat is not on the screen, and then nobody else reports it.
+  const answering = chats?.some((c) => c.active);
+  useEffect(() => {
+    if (!answering) return;
+    const timer = setInterval(reload, 2000);
+    return () => clearInterval(timer);
+  }, [answering, reload]);
 
   const rename = async (chat: ChatItem, title: string) => {
     setRenaming(null);
