@@ -1,6 +1,12 @@
-# locai
+<p align="center"><img src="docs/icon.png" width="128" alt="Иконка locai"></p>
+<h1 align="center">locai</h1>
+<p align="center">Чат и генерация картинок на локальных моделях для Mac на Apple Silicon. Без облака.</p>
+<p align="center">
+  <img src="docs/chat.webp" width="49%" alt="Chat: ответ модели с кодом и настройки справа">
+  <img src="docs/images.webp" width="49%" alt="Images: горное озеро, нарисованное MOSS-Image, и форма с настройками">
+</p>
 
-Приложение для Mac на Apple Silicon: чат и генерация картинок на локальных моделях. ТЗ: [SPEC.md](SPEC.md).
+ТЗ: [SPEC.md](SPEC.md).
 
 Готовы все 5 этапов первой версии: окно, локальный сервер, модели (каталог, загрузки, хранение), Chat, Images и установщик `.dmg`.
 
@@ -31,6 +37,7 @@ npm test           # тесты сервера
 - `src-tauri/`: запускает сервер, поднимает его после сбоя, останавливает при выходе.
 - `server/`: FastAPI на `127.0.0.1` со случайным портом. Без ключа отвечает 401. Ключ новый при каждом запуске сервера.
 - Если окно упало, сервер замечает закрытый stdin и завершается сам.
+- Иконка рисуется в `src-tauri/icons/icon.svg`. После правки: отрисовать её в PNG 1024×1024, выполнить `npx tauri icon <файл> -o <папка>`, взять оттуда четыре файла из `src-tauri/icons` и уменьшенную копию для `docs/icon.png`.
 - Название задано в `productName` файла `src-tauri/tauri.conf.json`. `identifier` там же менять нельзя: по нему названа папка данных.
 - Данные и модели: `~/Library/Application Support/app.locai.desktop`.
 - Промежуточные файлы Rust лежат в `~/.cargo/build` (`.cargo/config.toml`).
