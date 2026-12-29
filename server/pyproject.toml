@@ -1,0 +1,29 @@
+[project]
+name = "locai-server"
+version = "0.1.0"
+description = "Local server: hardware, models, queue, history"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi==0.169.1",
+  "uvicorn==0.58.0",
+  "httpx==0.29.0",
+  "keyring",
+]
+
+[project.optional-dependencies]
+# Engines run as separate processes. mflux 0.25 needs mlx < 0.33.
+engines = [
+  "mlx==0.32.2",
+  "mlx-lm==0.32.2",
+  "mflux==0.25.0",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv]
+package = false

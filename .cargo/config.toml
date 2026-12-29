@@ -1,0 +1,3 @@
+# Intermediate files live in one shared place, a separate folder per project. target/ keeps only finished apps.
+[build]
+build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"

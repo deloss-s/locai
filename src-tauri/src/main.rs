@@ -1,0 +1,35 @@
+mod server;
+
+use server::{Server, ServerInfo};
+use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder, window::Color};
+
+// async: starting the server must not block the window.
+#[tauri::command(async)]
+fn connect(server: State<'_, Server>) -> Result<ServerInfo, String> {
+    server.ensure()
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            app.manage(Server::new(app.path().app_data_dir()?));
+            let name = app.config().product_name.clone().unwrap_or_default();
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+                .title(name)
+                .inner_size(1180.0, 780.0)
+                .min_inner_size(900.0, 600.0)
+                .background_color(Color(20, 21, 24, 255))
+                .build()?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![connect])
+        .build(tauri::generate_context!())
+        .expect("could not build the app")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<Server>().stop();
+            }
+        });
+}

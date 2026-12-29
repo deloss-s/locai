@@ -1,0 +1,2044 @@
+[
+ {
+  "title": "Qwen3.5 9B",
+  "kind": "text",
+  "note": "General chat. A good first model for 16–24 GB.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
+    "revision": "1379f25c6b505a3fc737bd7818cb09389cf807c1",
+    "file": "Qwen3.5-9B-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "Qwen3.5-9B-Q4_K_M.gguf"
+    ],
+    "size_bytes": 5627044256,
+    "weights_bytes": 5627044256,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
+    "revision": "1379f25c6b505a3fc737bd7818cb09389cf807c1",
+    "file": "Qwen3.5-9B-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "Qwen3.5-9B-Q6_K.gguf"
+    ],
+    "size_bytes": 7359259040,
+    "weights_bytes": 7359259040,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
+    "revision": "1379f25c6b505a3fc737bd7818cb09389cf807c1",
+    "file": "Qwen3.5-9B-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "Qwen3.5-9B-Q8_0.gguf"
+    ],
+    "size_bytes": 9527501216,
+    "weights_bytes": 9527501216,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mlx-community/Qwen3.5-9B-MLX-4bit",
+    "revision": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "preprocessor_config.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "video_preprocessor_config.json",
+     "vocab.json"
+    ],
+    "size_bytes": 5977071067,
+    "weights_bytes": 5950221072,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mlx-community/Qwen3.5-9B-MLX-8bit",
+    "revision": "84f7c2deea248d8df56240f88102def51c7ed5d6",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "preprocessor_config.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "video_preprocessor_config.json",
+     "vocab.json"
+    ],
+    "size_bytes": 10453442419,
+    "weights_bytes": 10426592423,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Gemma 4 12B",
+  "kind": "text",
+  "note": "General chat from Google.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-GGUF",
+    "revision": "40b870babe39398ce917bbf4b4ff9b5a1f12710e",
+    "file": "gemma-4-12B-it-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "gemma-4-12B-it-Q4_K_M.gguf"
+    ],
+    "size_bytes": 7381382944,
+    "weights_bytes": 7381382944,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-GGUF",
+    "revision": "40b870babe39398ce917bbf4b4ff9b5a1f12710e",
+    "file": "gemma-4-12B-it-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "gemma-4-12B-it-Q6_K.gguf"
+    ],
+    "size_bytes": 9786023584,
+    "weights_bytes": 9786023584,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-GGUF",
+    "revision": "40b870babe39398ce917bbf4b4ff9b5a1f12710e",
+    "file": "gemma-4-12B-it-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "gemma-4-12B-it-Q8_0.gguf"
+    ],
+    "size_bytes": 12669648544,
+    "weights_bytes": 12669648544,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-MLX-4bit",
+    "revision": "f45bda5639cf187cd5f127a5484813f5f1e3a6ad",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 6773390803,
+    "weights_bytes": 6741039479,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-MLX-6bit",
+    "revision": "d5e4baea238efac1b339c03d8d587915df543ae5",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 9760972579,
+    "weights_bytes": 9728621255,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-12B-it-MLX-8bit",
+    "revision": "f74b9a78b9c0347e0f765d9cce7ed08a80079f33",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00003.safetensors",
+     "model-00002-of-00003.safetensors",
+     "model-00003-of-00003.safetensors",
+     "model.safetensors.index.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 12748554014,
+    "weights_bytes": 12716202689,
+    "cache": [
+     [
+      40,
+      8192,
+      1024
+     ],
+     [
+      8,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "gpt-oss 20B",
+  "kind": "text",
+  "note": "Reasoning model from OpenAI. Only part of it works on each token, so it is fast.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/gpt-oss-20b-GGUF",
+    "revision": "21f8a86825e36be34d24601e6d5ab45e2d366f4b",
+    "file": "gpt-oss-20b-MXFP4.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "MXFP4",
+    "bits": 4,
+    "files": [
+     "gpt-oss-20b-MXFP4.gguf"
+    ],
+    "size_bytes": 12109565632,
+    "weights_bytes": 12109565632,
+    "cache": [
+     [
+      24,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Qwen3.5 4B",
+  "kind": "text",
+  "note": "Small and fast.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/Qwen3.5-4B-GGUF",
+    "revision": "f9f88ac3e234be915e23811a6d28ea287bdb927e",
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "Qwen3.5-4B-Q4_K_M.gguf"
+    ],
+    "size_bytes": 2707513696,
+    "weights_bytes": 2707513696,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.5-4B-GGUF",
+    "revision": "f9f88ac3e234be915e23811a6d28ea287bdb927e",
+    "file": "Qwen3.5-4B-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "Qwen3.5-4B-Q6_K.gguf"
+    ],
+    "size_bytes": 3464055136,
+    "weights_bytes": 3464055136,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.5-4B-GGUF",
+    "revision": "f9f88ac3e234be915e23811a6d28ea287bdb927e",
+    "file": "Qwen3.5-4B-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "Qwen3.5-4B-Q8_0.gguf"
+    ],
+    "size_bytes": 4482402656,
+    "weights_bytes": 4482402656,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mlx-community/Qwen3.5-4B-MLX-4bit",
+    "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "model.safetensors",
+     "model.safetensors.index.json",
+     "preprocessor_config.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "video_preprocessor_config.json",
+     "vocab.json"
+    ],
+    "size_bytes": 3061129077,
+    "weights_bytes": 3034300695,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mlx-community/Qwen3.5-4B-MLX-8bit",
+    "revision": "5319bbbe4f1cbe6c0b3c80f4f7de4f0338c3906d",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "model.safetensors",
+     "model.safetensors.index.json",
+     "preprocessor_config.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "video_preprocessor_config.json",
+     "vocab.json"
+    ],
+    "size_bytes": 5163524489,
+    "weights_bytes": 5136696107,
+    "cache": [
+     [
+      8,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Gemma 4 E4B",
+  "kind": "text",
+  "note": "Small and fast, from Google.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/gemma-4-E4B-it-GGUF",
+    "revision": "99210a71094c6aa8559f764e0cadedd7d89de94d",
+    "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "gemma-4-E4B-it-Q4_K_M.gguf"
+    ],
+    "size_bytes": 5335291936,
+    "weights_bytes": 5335291936,
+    "cache": [
+     [
+      20,
+      2048,
+      512
+     ],
+     [
+      4,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-E4B-it-GGUF",
+    "revision": "99210a71094c6aa8559f764e0cadedd7d89de94d",
+    "file": "gemma-4-E4B-it-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "gemma-4-E4B-it-Q6_K.gguf"
+    ],
+    "size_bytes": 6217260864,
+    "weights_bytes": 6217260864,
+    "cache": [
+     [
+      20,
+      2048,
+      512
+     ],
+     [
+      4,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-E4B-it-GGUF",
+    "revision": "99210a71094c6aa8559f764e0cadedd7d89de94d",
+    "file": "gemma-4-E4B-it-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "gemma-4-E4B-it-Q8_0.gguf"
+    ],
+    "size_bytes": 8031240000,
+    "weights_bytes": 8031240000,
+    "cache": [
+     [
+      20,
+      2048,
+      512
+     ],
+     [
+      4,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-E4B-it-MLX-4bit",
+    "revision": "ce713a0013bb7090305edfb8e3773a07ccae35c1",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 6861841107,
+    "weights_bytes": 6829300498,
+    "cache": [
+     [
+      20,
+      2048,
+      512
+     ],
+     [
+      4,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/gemma-4-E4B-it-MLX-8bit",
+    "revision": "45c20664205a7d600425ea23efed8ba8b8543fc3",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00002.safetensors",
+     "model-00002-of-00002.safetensors",
+     "model.safetensors.index.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 8972034843,
+    "weights_bytes": 8939494234,
+    "cache": [
+     [
+      20,
+      2048,
+      512
+     ],
+     [
+      4,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 131072,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Qwen3.5 0.8B",
+  "kind": "text",
+  "note": "Tiny. Useful to check that everything works.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
+    "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+    "file": "Qwen3.5-0.8B-BF16.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "BF16",
+    "bits": 16,
+    "files": [
+     "Qwen3.5-0.8B-BF16.gguf"
+    ],
+    "size_bytes": 1557660640,
+    "weights_bytes": 1557660640,
+    "cache": [
+     [
+      6,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
+    "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+    "file": "Qwen3.5-0.8B-Q4_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_0",
+    "bits": 4,
+    "files": [
+     "Qwen3.5-0.8B-Q4_0.gguf"
+    ],
+    "size_bytes": 563036064,
+    "weights_bytes": 563036064,
+    "cache": [
+     [
+      6,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
+    "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+    "file": "Qwen3.5-0.8B-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "Qwen3.5-0.8B-Q8_0.gguf"
+    ],
+    "size_bytes": 833590240,
+    "weights_bytes": 833590240,
+    "cache": [
+     [
+      6,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Devstral Small 2 24B",
+  "kind": "text",
+  "note": "Made for programming.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
+    "revision": "97228558fcbdd1adefd39d515155db3a894b37f7",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "CHAT_SYSTEM_PROMPT.txt",
+     "VIBE_SYSTEM_PROMPT.txt",
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00003.safetensors",
+     "model-00002-of-00003.safetensors",
+     "model-00003-of-00003.safetensors",
+     "model.safetensors.index.json",
+     "params.json",
+     "processor_config.json",
+     "tekken.json",
+     "tokenizer.json",
+     "tokenizer_config.json"
+    ],
+    "size_bytes": 15136817368,
+    "weights_bytes": 15102831624,
+    "cache": [
+     [
+      40,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 393216,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Muse Glimmer 1.5 30B",
+  "kind": "text",
+  "note": "Large general model.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/Muse-Glimmer-1.5-30B-GGUF",
+    "revision": "85c133da355876bc4d488681b11aa1666b9fee02",
+    "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K",
+    "bits": 4,
+    "files": [
+     "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+    ],
+    "size_bytes": 15686273760,
+    "weights_bytes": 15686273760,
+    "cache": [
+     [
+      39,
+      1024,
+      2048
+     ],
+     [
+      13,
+      1024,
+      null
+     ]
+    ],
+    "context_length": 1048576,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Qwen3.8 27B",
+  "kind": "text",
+  "note": "Large general model.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+    "revision": "5a7da681f60570ab5b439a587e912d2e5eddb582",
+    "file": "Qwen3.8-27B-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "Qwen3.8-27B-Q4_K_M.gguf"
+    ],
+    "size_bytes": 16810714336,
+    "weights_bytes": 16810714336,
+    "cache": [
+     [
+      16,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+    "revision": "5a7da681f60570ab5b439a587e912d2e5eddb582",
+    "file": "Qwen3.8-27B-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "Qwen3.8-27B-Q6_K.gguf"
+    ],
+    "size_bytes": 22430999776,
+    "weights_bytes": 22430999776,
+    "cache": [
+     [
+      16,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+    "revision": "5a7da681f60570ab5b439a587e912d2e5eddb582",
+    "file": "Qwen3.8-27B-Q8_0.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "Qwen3.8-27B-Q8_0.gguf"
+    ],
+    "size_bytes": 29047084256,
+    "weights_bytes": 29047084256,
+    "cache": [
+     [
+      16,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen3.8-27B-MLX-4bit",
+    "revision": "6067b15cf581666a4aecf6af3afaba4bb5efc20c",
+    "file": null,
+    "kind": "text",
+    "format": "MLX",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "chat_template.jinja",
+     "config.json",
+     "generation_config.json",
+     "model-00001-of-00003.safetensors",
+     "model-00002-of-00003.safetensors",
+     "model-00003-of-00003.safetensors",
+     "model.safetensors.index.json",
+     "preprocessor_config.json",
+     "processor_config.json",
+     "tokenizer.json",
+     "tokenizer_config.json",
+     "video_preprocessor_config.json",
+     "vocab.json"
+    ],
+    "size_bytes": 16081498220,
+    "weights_bytes": 16054541599,
+    "cache": [
+     [
+      16,
+      4096,
+      null
+     ]
+    ],
+    "context_length": 262144,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Qwen4 35B A3B",
+  "kind": "text",
+  "note": "Large model for Macs with 64 GB or more.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
+    "revision": "bfb8d610311d828f233e15a756c7e99210ec1bf2",
+    "file": "Qwen4-35B-A3B-Q4_K_M.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q4_K_M",
+    "bits": 4,
+    "files": [
+     "Qwen4-35B-A3B-Q4_K_M.gguf"
+    ],
+    "size_bytes": 36078191840,
+    "weights_bytes": 36078191840,
+    "cache": [
+     [
+      10,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 1048576,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
+    "revision": "bfb8d610311d828f233e15a756c7e99210ec1bf2",
+    "file": "Qwen4-35B-A3B-Q6_K.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q6_K",
+    "bits": 6,
+    "files": [
+     "Qwen4-35B-A3B-Q6_K.gguf"
+    ],
+    "size_bytes": 51308755424,
+    "weights_bytes": 51308755424,
+    "cache": [
+     [
+      10,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 1048576,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
+    "revision": "bfb8d610311d828f233e15a756c7e99210ec1bf2",
+    "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+    "kind": "text",
+    "format": "GGUF",
+    "quant": "Q8_0",
+    "bits": 8,
+    "files": [
+     "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+     "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf"
+    ],
+    "size_bytes": 59993231520,
+    "weights_bytes": 59993231520,
+    "cache": [
+     [
+      10,
+      2048,
+      null
+     ]
+    ],
+    "context_length": 1048576,
+    "parts": {},
+    "base": null,
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "MOSS-Image SFT",
+  "kind": "image",
+  "note": "Good at written text, English and Chinese. 50 steps, or 8 with a LoRA.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "mflux-community/moss-image-sft-mflux-q3",
+    "revision": "6ea27d4713e672227bc7f3b0e2e5620b61098339",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "3-bit",
+    "bits": 3,
+    "files": [
+     "mflux_model.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 5840608226,
+    "weights_bytes": 5820487229,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 3474058263,
+     "rest": 2346428966
+    },
+    "base": "moss-image-sft",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/moss-image-sft-mflux-q4",
+    "revision": "bc3b8a2c0bfa5919d9ba18101633dca007a9a6b6",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "mflux_model.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 7468006461,
+    "weights_bytes": 7447885464,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 4466011313,
+     "rest": 2981874151
+    },
+    "base": "moss-image-sft",
+    "peak_bytes": 7620000000,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/moss-image-sft-mflux-q5",
+    "revision": "caab60183b32df0f8663055b13cae692c41522f2",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "5-bit",
+    "bits": 5,
+    "files": [
+     "mflux_model.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 9095404664,
+    "weights_bytes": 9075283668,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 5457964230,
+     "rest": 3617319438
+    },
+    "base": "moss-image-sft",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/moss-image-sft-mflux-q6",
+    "revision": "b8e52531ddf4a18beafa1d945107fa22a1c4dad3",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "mflux_model.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 10722803037,
+    "weights_bytes": 10702682039,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 6449917233,
+     "rest": 4252764806
+    },
+    "base": "moss-image-sft",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/moss-image-sft-mflux-q8",
+    "revision": "c7c9f94ad909beee13d70a9358ed961e86aa35c9",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "mflux_model.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 13977599658,
+    "weights_bytes": 13957478660,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 8433823374,
+     "rest": 5523655286
+    },
+    "base": "moss-image-sft",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Z-Image Turbo",
+  "kind": "image",
+  "note": "Fast and realistic, few steps.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "mflux-community/z-image-turbo-mflux-q3",
+    "revision": "2bc63f5d6ed0f8e05b1f4e4396fa0f3042cc64bb",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "3-bit",
+    "bits": 3,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 4630704866,
+    "weights_bytes": 4619147040,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 1760233318,
+     "rest": 2858913722
+    },
+    "base": "z-image-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/z-image-turbo-mflux-q4",
+    "revision": "f427e257d8e6ffa03edd4d9ac554a05809da456c",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 5902983962,
+    "weights_bytes": 5891426136,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 2263017316,
+     "rest": 3628408820
+    },
+    "base": "z-image-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/z-image-turbo-mflux-q6",
+    "revision": "d7afd5957de989f71b51108a70cb764ad2c2166c",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 8447542252,
+    "weights_bytes": 8435984426,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 3268585267,
+     "rest": 5167399159
+    },
+    "base": "z-image-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/z-image-turbo-mflux-q8",
+    "revision": "4ccff28917346aa9daae49cd3c477cf5260a242c",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/3.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 10992100817,
+    "weights_bytes": 10980542991,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 4274153561,
+     "rest": 6706389430
+    },
+    "base": "z-image-turbo",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "FLUX.2 klein 4B",
+  "kind": "image",
+  "note": "The smallest and fastest here.",
+  "license": "apache-2.0",
+  "variants": [
+   {
+    "repo": "mflux-community/flux2-klein-4b-mflux-q3",
+    "revision": "f7b4095cbed7b162e729df7809b1bc8469585e2e",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "3-bit",
+    "bits": 3,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 3632211219,
+    "weights_bytes": 3620688238,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 1760233294,
+     "rest": 1860454944
+    },
+    "base": "flux2-klein-4b",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux2-klein-4b-mflux-q4",
+    "revision": "794cd159538149ad9830848508c31f0ea7088e58",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 4619699678,
+    "weights_bytes": 4608176697,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 2263017312,
+     "rest": 2345159385
+    },
+    "base": "flux2-klein-4b",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux2-klein-4b-mflux-q6",
+    "revision": "b9c78289d309f4836bb18a34134e1b05f7e497f4",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 6594676034,
+    "weights_bytes": 6583153053,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 3268585241,
+     "rest": 3314567812
+    },
+    "base": "flux2-klein-4b",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux2-klein-4b-mflux-q8",
+    "revision": "755dc213d6767d4a4eae9291dd3f6e829454177e",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 8569652902,
+    "weights_bytes": 8558129921,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 4274153581,
+     "rest": 4283976340
+    },
+    "base": "flux2-klein-4b",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "FLUX 3 Image klein",
+  "kind": "image",
+  "note": "Strong at written text and layout. 16 steps.",
+  "license": "other",
+  "variants": [
+   {
+    "repo": "mflux-community/flux-3-image-klein-mflux-q4",
+    "revision": "79c0034de040c460e9685bf0127f40af042a2abe",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "manifest.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/chat_template.jinja",
+     "text_encoder/model.safetensors.index.json",
+     "text_encoder/tokenizer.json",
+     "text_encoder/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 5333799810,
+    "weights_bytes": 5322246155,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 2035881396,
+     "rest": 3286364759
+    },
+    "base": "flux3-image-klein",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux-3-image-klein-mflux-q5",
+    "revision": "5895f1150b471d4471e2590319dfd6830f151223",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "5-bit",
+    "bits": 5,
+    "files": [
+     "manifest.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/chat_template.jinja",
+     "text_encoder/model.safetensors.index.json",
+     "text_encoder/tokenizer.json",
+     "text_encoder/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 6479967283,
+    "weights_bytes": 6468413628,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 2488202590,
+     "rest": 3980211038
+    },
+    "base": "flux3-image-klein",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux-3-image-klein-mflux-q6",
+    "revision": "ace05578b60f0185b0c1212d23fb13616d88d6c7",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "manifest.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/chat_template.jinja",
+     "text_encoder/model.safetensors.index.json",
+     "text_encoder/tokenizer.json",
+     "text_encoder/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 7626134639,
+    "weights_bytes": 7614580984,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 2940523824,
+     "rest": 4674057160
+    },
+    "base": "flux3-image-klein",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/flux-3-image-klein-mflux-q8",
+    "revision": "7e46237dea3999a9792959f5e000aeb1b9f9e7df",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "manifest.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/chat_template.jinja",
+     "text_encoder/model.safetensors.index.json",
+     "text_encoder/tokenizer.json",
+     "text_encoder/tokenizer_config.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 9918469497,
+    "weights_bytes": 9906915842,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 3845166601,
+     "rest": 6061749241
+    },
+    "base": "flux3-image-klein",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Qwen-Image 2.1 Turbo",
+  "kind": "image",
+  "note": "Follows long prompts closely. 8 steps.",
+  "license": "other",
+  "variants": [
+   {
+    "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q4",
+    "revision": "84970354375db04f65d3cd23ee7890ca11956e37",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "manifest.json",
+     "model_index.json",
+     "processor/chat_template.jinja",
+     "processor/preprocessor_config.json",
+     "processor/tokenizer.json",
+     "processor/tokenizer_config.json",
+     "scheduler/scheduler_config.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/config.json",
+     "text_encoder/model.safetensors.index.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/config.json",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/config.json",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 9963443646,
+    "weights_bytes": 9951848492,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 5127766826,
+     "rest": 4824081666
+    },
+    "base": "qwen-image-2.1-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q5",
+    "revision": "cbfe3d581c8bff0153bff3d49ba51c532f60fc75",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "5-bit",
+    "bits": 5,
+    "files": [
+     "manifest.json",
+     "model_index.json",
+     "processor/chat_template.jinja",
+     "processor/preprocessor_config.json",
+     "processor/tokenizer.json",
+     "processor/tokenizer_config.json",
+     "scheduler/scheduler_config.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/config.json",
+     "text_encoder/model.safetensors.index.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/config.json",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/config.json",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 11918958460,
+    "weights_bytes": 11907363306,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 6206606677,
+     "rest": 5700756629
+    },
+    "base": "qwen-image-2.1-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q6",
+    "revision": "6cdfe651d6188b4b0251797d1fd136b0c3dd6585",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "manifest.json",
+     "model_index.json",
+     "processor/chat_template.jinja",
+     "processor/preprocessor_config.json",
+     "processor/tokenizer.json",
+     "processor/tokenizer_config.json",
+     "scheduler/scheduler_config.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/config.json",
+     "text_encoder/model.safetensors.index.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/config.json",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/config.json",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 13874472319,
+    "weights_bytes": 13862877165,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 7285445341,
+     "rest": 6577431824
+    },
+    "base": "qwen-image-2.1-turbo",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/qwen-image-2-1-turbo-mflux-q8",
+    "revision": "1995ec1590115ef6d27c9e8b3930afa6412a5fb2",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "manifest.json",
+     "model_index.json",
+     "processor/chat_template.jinja",
+     "processor/preprocessor_config.json",
+     "processor/tokenizer.json",
+     "processor/tokenizer_config.json",
+     "scheduler/scheduler_config.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/4.safetensors",
+     "text_encoder/config.json",
+     "text_encoder/model.safetensors.index.json",
+     "transformer/0.safetensors",
+     "transformer/1.safetensors",
+     "transformer/2.safetensors",
+     "transformer/3.safetensors",
+     "transformer/config.json",
+     "transformer/model.safetensors.index.json",
+     "vae/0.safetensors",
+     "vae/config.json",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 17785501208,
+    "weights_bytes": 17773906054,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 9443123818,
+     "rest": 8330782236
+    },
+    "base": "qwen-image-2.1-turbo",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "title": "Krea 2 Turbo",
+  "kind": "image",
+  "note": "Wide range of styles.",
+  "license": "other",
+  "variants": [
+   {
+    "repo": "mflux-community/krea-2-turbo-mflux-q4",
+    "revision": "fa0ba74dc2e50c4288a81216e05487c343196bf7",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "4-bit",
+    "bits": 4,
+    "files": [
+     "0.safetensors",
+     "1.safetensors",
+     "2.safetensors",
+     "3.safetensors",
+     "model.safetensors.index.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 15777179097,
+    "weights_bytes": 15765664872,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 8044979795,
+     "rest": 7720685077
+    },
+    "base": "krea-2",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/krea-2-turbo-mflux-q6",
+    "revision": "11ddf295497da5e0947ab45a553ba851b3276464",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "6-bit",
+    "bits": 6,
+    "files": [
+     "0.safetensors",
+     "1.safetensors",
+     "2.safetensors",
+     "3.safetensors",
+     "4.safetensors",
+     "manifest.json",
+     "model.safetensors.index.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 18981824478,
+    "weights_bytes": 18970310147,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 8044979849,
+     "rest": 10925330298
+    },
+    "base": "krea-2",
+    "peak_bytes": null,
+    "reason": null
+   },
+   {
+    "repo": "mflux-community/krea-2-turbo-mflux-q8",
+    "revision": "5f94d7734c8873daddf803721f6423148619f63c",
+    "file": null,
+    "kind": "image",
+    "format": "mflux",
+    "quant": "8-bit",
+    "bits": 8,
+    "files": [
+     "0.safetensors",
+     "1.safetensors",
+     "2.safetensors",
+     "3.safetensors",
+     "4.safetensors",
+     "5.safetensors",
+     "6.safetensors",
+     "model.safetensors.index.json",
+     "text_encoder/0.safetensors",
+     "text_encoder/1.safetensors",
+     "text_encoder/2.safetensors",
+     "text_encoder/3.safetensors",
+     "text_encoder/model.safetensors.index.json",
+     "tokenizer/chat_template.jinja",
+     "tokenizer/tokenizer.json",
+     "tokenizer/tokenizer_config.json",
+     "vae/0.safetensors",
+     "vae/model.safetensors.index.json"
+    ],
+    "size_bytes": 22186469312,
+    "weights_bytes": 22174955087,
+    "cache": null,
+    "context_length": null,
+    "parts": {
+     "text_encoder": 8044979795,
+     "rest": 14129975292
+    },
+    "base": "krea-2",
+    "peak_bytes": null,
+    "reason": null
+   }
+  ]
+ }
+]
