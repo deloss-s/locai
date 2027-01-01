@@ -23,7 +23,7 @@ npm run setup      # once, and after engine versions change: window packages, Py
 npm run app        # run for development
 npm test           # server tests
 npm run app:build  # build the installer into installers/, about a minute
-npm run release    # build it and publish it as the only release
+npm run release    # build it and publish it as release v<version>
 ```
 
 ### Installer
@@ -39,7 +39,7 @@ npm run release    # build it and publish it as the only release
 2. `git push origin main`
 3. `npm run release` needs `jq` and a signed-in `gh`.
 
-The release goes to the git server (`origin`) and to GitHub (`origin-gh`). Older releases and their files are deleted there once the new one is complete. Their tags stay.
+The release goes to the git server (`origin`) and to GitHub (`origin-gh`). The git server keeps only the latest release: older ones are deleted once the new one is complete. GitHub keeps all of them. Tags stay everywhere.
 
 ## How it is built
 

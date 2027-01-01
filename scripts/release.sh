@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the installer and publishes it as release v<version> on the git server (origin) and on GitHub
-# (origin-gh, needs gh signed in). It is the only release there: the older ones are deleted after the new
-# one is complete. Their tags stay.
+# (origin-gh, needs gh signed in). The git server keeps only this release: the older ones are deleted after
+# the new one is complete. GitHub keeps all of them. Tags stay everywhere.
 #   npm run release              the notes are the message of the commit that set the version
 #   npm run release -- "Notes"   other notes
 set -eu
@@ -65,8 +65,4 @@ if gh release view "$tag" -R "$gh_repo" >/dev/null 2>&1; then
 else
   printf '%s\n' "$notes" | gh release create "$tag" "$file" -R "$gh_repo" --verify-tag --title "$tag" --notes-file - >/dev/null
 fi
-for old in $(gh release list -R "$gh_repo" --limit 50 --json tagName -q ".[] | select(.tagName != \"$tag\") | .tagName"); do
-  gh release delete "$old" -R "$gh_repo" --yes
-  echo "Deleted the older GitHub release $old"
-done
 echo "https://github.com/$gh_repo/releases/tag/$tag"
