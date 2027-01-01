@@ -22,24 +22,28 @@ You need `brew install rustup uv node` and the Command Line Tools. Xcode is not 
 npm run setup      # once, and after engine versions change: window packages, Python, llama.cpp
 npm run app        # run for development
 npm test           # server tests
-npm run app:build  # build the installer into installers/, about a minute
-npm run release    # build it and publish it as release v<version>
+ci-cd-exec/build.sh   # build the installer into installers/
+ci-cd-exec/push.sh    # push main and publish release v<version>
 ```
 
 ### Installer
 
-- `scripts/installer.sh` puts `locai_<version>_aarch64.dmg` (about 230 MB) into `installers/` and removes the older one. The folder is not in git.
+- `ci-cd-exec/build.sh` puts `locai_<version>_aarch64.dmg` (about 230 MB) into `installers/`. The folder is not in git. It installs the tools that are missing, **deletes the old build first**, builds a new one from `main` and cleans up after itself. Downloaded packages and compiled libraries stay for the next build.
 - `server/tools/pack.py` makes `server/bundle`: Python, the packages from `uv.lock`, `llama-server` with its libraries, and the server. Tauri puts that folder into the app (`src-tauri/tauri.app.conf.json`).
 - **torch is left out**: mflux needs it only for original weights, and the app takes ready mflux copies.
 - `npm run app` uses `server/.venv` from the repository. Both versions share their data, and only one server at a time can use it (the `lock` file).
 
 ### Release
 
-1. Raise `version` in `src-tauri/tauri.conf.json` and commit. The message of that commit becomes the release notes, unless you give others: `npm run release -- "Notes"`.
-2. `git push origin main`
-3. `npm run release` needs `jq` and a signed-in `gh`.
+Raise `version` in `src-tauri/tauri.conf.json`, commit, then:
 
-The release goes to the git server (`origin`) and to GitHub (`origin-gh`). The git server keeps only the latest release: older ones are deleted once the new one is complete. GitHub keeps all of them. Tags stay everywhere.
+```sh
+ci-cd-exec/push.sh             # or: ci-cd-exec/push.sh "Notes"
+```
+
+It pushes `main` and publishes the `.dmg` as release `v<version>` on both git servers, `origin` (Forgejo) and `origin-gh` (GitHub). If `installers/` has no build of this commit, it builds first. Without new notes, the message of the commit that set the version is used. If the version is out already and the app has not changed, only the code is pushed. It needs `jq` and a signed-in `gh`.
+
+Forgejo and this Mac keep only the latest release, GitHub keeps all of them.
 
 ## How it is built
 

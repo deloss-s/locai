@@ -8,8 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "setup": "npm install && uv sync --project server --extra engines && server/.venv/bin/python server/tools/fetch_llama.py",
     "app": "PATH=/opt/homebrew/opt/rustup/bin:$PATH tauri dev",
-    "app:build": "scripts/installer.sh",
-    "release": "scripts/release.sh",
+    "app:build": "ci-cd-exec/build.sh",
+    "release": "ci-cd-exec/push.sh",
     "test": "uv run --directory server --extra engines pytest -q"
   },
   "dependencies": {
