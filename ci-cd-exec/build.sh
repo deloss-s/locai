@@ -33,7 +33,7 @@ tools() {
 
 # The app itself is always compiled anew, the libraries stay.
 clean() {
-  rm -rf dist src-tauri/target/release/bundle server/bundle
+  remove dist src-tauri/target/release/bundle server/bundle
   (cd src-tauri && cargo clean -q --release -p locai 2>/dev/null) || true
 }
 
@@ -90,6 +90,9 @@ rust() {
     rustup target list --installed | grep -x "$target" >/dev/null || rustup target add "$target"
   done
 }
+
+# Gradle may still be writing there for a moment after a build.
+remove() { rm -rf "$@" 2>/dev/null || { sleep 3; rm -rf "$@"; } || echo "Not everything could be deleted: $*" >&2; }
 
 # Puts a finished file into installers/.
 publish() { # <built file> <platform>
